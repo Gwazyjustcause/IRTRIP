@@ -1,0 +1,37 @@
+'use strict';
+function guideDate(i){return fmtDate(state.days[i].date)}
+function tripForecast(){return plannedTotals(state.days.flatMap((d,i)=>d.activities.map(a=>({...a,optional:a.optional||!state.dayChoices[i]}))))}
+function guideTime(a,i){return a.time|| (i===0?'Evening':i===7?'Flight time':'Flexible')}
+function guideCost(a){if(a.cost===null)return 'Not priced';if(a.cost===0)return ['Shopping','Art & culture','History','Nature'].includes(getPlace(a.placeId)?.category)?'Free':'€0';return money(a.cost)}
+function primaryPreset(dayIndex){return GUIDE_PRESETS.find(p=>p.day===dayIndex)?.key}
+function guideActivity(a,i,j){
+ const p=getPlace(a.placeId),acts=state.days[i].activities;
+ const previous=acts[j-1];const travel= a.mode==='walk'?'Walk':a.mode==='drive'?'Drive':'';
+ return '<article class="guide-stop '+(a.done?'guide-done':'')+'"><div class="guide-stop-time">'+esc(guideTime(a,i))+'</div><div class="guide-stop-body"><div class="guide-stop-title"><h3>'+esc(a.title)+'</h3><span class="guide-price '+(a.cost===null?'unpriced':'')+'">'+esc(guideCost(a))+'</span></div>'+
+ (travel?'<small class="guide-transport">'+(travel==='Walk'?'↗ Walk':'↗ Drive')+(previous&&previous.placeId&&p&&previous.placeId!==p.id?' from previous stop':'')+'</small>':'')+(a.optional?'<small class="guide-optional">Optional extra</small>':'')+
+ (a.notes?'<p>'+esc(a.notes)+'</p>':'')+'<div class="guide-stop-links">'+(p?link(activityUrl(a,p,acts,j),travel?travel+' directions ↗':'Location ↗')+link(p.url,p.id==='kimchi'?'Menu ↗':'Official info ↗'):'')+
+ '<button class="guide-edit" data-action="edit-act" data-day="'+i+'" data-id="'+esc(a.id)+'" aria-label="Edit '+esc(a.title)+'">Edit</button></div></div></article>';
+}
+function guideDay(d,i){
+ const info=GUIDE_DAY_INFO[i],photo=GUIDE_PHOTOS[i],out=plannedTotals(d.activities),optional=i>=2&&i<=6,chosen=state.dayChoices[i],total=out.base+out.optional,routeKey=primaryPreset(i);
+ const badges=optional?'<span class="guide-tag">'+(chosen?'Included in budget':'Optional outing')+'</span>':'<span class="guide-tag confirmed">Main plan</span>';
+ const totalLabel=optional&&!chosen?'Est. if you go':'Est. for two';
+ return '<section class="guide-day" id="guide-day-'+i+'" aria-labelledby="guide-title-'+i+'"><div class="guide-day-head"><div class="guide-day-photo"><img loading="lazy" src="assets/'+esc(photo)+'.webp" alt="'+esc(d.location+' scenery')+'"></div><div class="guide-day-intro"><div class="guide-meta-line"><span>'+esc(guideDate(i))+'</span>'+badges+'</div><h2 id="guide-title-'+i+'">'+esc(d.title)+'</h2><p>'+esc(d.summary)+'</p><div class="guide-day-facts"><span>◷ '+esc(info.duration)+'</span><span>↗ '+esc(info.route)+'</span></div><div class="guide-day-actions"><button class="primary guide-route-button" data-action="open-route" data-route="'+esc(routeKey||'sun-walk')+'">Plan route on map ↗</button>'+(optional?'<button class="secondary" data-action="guide-include" data-index="'+i+'" aria-pressed="'+chosen+'">'+(chosen?'✓ Included — remove':'＋ Include outing')+'</button>':'')+'<button class="guide-edit" data-action="edit-day" data-day="'+i+'">Edit day</button></div></div><div class="guide-day-cost"><small>'+totalLabel+'</small><strong>'+money(out.base)+'</strong>'+(out.optional?'<span>+ '+money(out.optional)+' optional extras</span>':'')+(out.unknown?'<span>'+out.unknown+' price not set</span>':'')+(optional&&!chosen?'<span>'+money(total)+' with all extras</span>':'')+'</div></div><div class="guide-day-inner">'+
+ '<div class="guide-day-sidebar">'+(i===1?'<div class="guide-preview-shell"><div id="sunday-preview" aria-label="Dublin walking route map"></div><div class="guide-preview-meta"><strong id="preview-route-summary">7.7 km walking loop</strong><small>Park at Jervis and return to it.</small><button class="secondary" data-action="open-route" data-route="sun-walk">Edit route & stops ↗</button></div></div>':'')+
+ '<div class="guide-local-tip"><strong>'+esc(info.label)+'</strong><p>'+esc(info.tip)+'</p>'+(d.notes?'<details><summary>Planning notes</summary><p>'+esc(d.notes)+'</p></details>':'')+'</div></div>'+
+ '<div class="guide-timeline"><div class="guide-timeline-title"><h3>Itinerary</h3><button class="guide-edit" data-action="add-act" data-day="'+i+'">＋ Add stop / activity</button></div>'+d.activities.map((a,j)=>guideActivity(a,i,j)).join('')+(d.activities.length?'':'<p class="empty">Keep this day free, or add an activity.</p>')+'</div></div></section>';
+}
+function renderTravelGuide(){
+ const f=tripForecast(),budget=Object.values(state.budget).reduce((a,b)=>a+b,0),left=budget-f.base;
+ return '<div class="guide-hero"><div class="guide-hero-content"><span class="guide-hero-kicker">23–30 January 2027 · 2 travellers</span><h1>Your Ireland<br>road trip.</h1><p>Dublin on Sunday, family time in Clonmel and flexible day trips through the south of Ireland.</p><div class="guide-hero-actions"><button class="guide-hero-cta" data-action="open-route" data-route="sun-walk">Open Sunday route ↗</button><button class="guide-hero-link" data-action="guide-jump" data-index="1">Go to Sunday’s itinerary ↓</button></div></div><div class="guide-hero-image"></div></div>'+
+ '<div class="guide-summary"><div><small>Trip budget</small><strong>'+money(budget)+'</strong><span>Flights & rental excluded</span></div><div><small>Selected itinerary</small><strong>'+money(f.base)+'</strong><span>'+f.unknown+' unpriced item'+(f.unknown===1?'':'s')+' · accommodation pending</span></div><div><small>Remaining estimate</small><strong>'+money(left)+'</strong><span>Before unpriced items</span></div><div><small>All optional outings & extras</small><strong>'+money(f.optional)+'</strong><span>Choose your days below</span></div></div>'+
+ '<nav class="guide-date-nav" aria-label="Jump to day">'+state.days.map((d,i)=>'<button data-action="guide-jump" data-index="'+i+'"><span>'+shortDay(d.date)+'</span><strong>'+dayNum(d.date)+'</strong><small>'+esc(d.location.split(' / ')[0])+'</small></button>').join('')+'</nav><div class="guide-section-title"><div><h2>Day by day</h2><p>All eight days, with walking routes and estimated costs for both of you.</p></div><button class="secondary" data-tab="budget">Budget tracker ↗</button></div><div class="guide-days">'+state.days.map(guideDay).join('')+'</div>';
+}
+function initGuidePreview(){
+ const el=$('#sunday-preview');if(!el||!globalThis.L)return;
+ const plan=readRoute('sun-walk'),res=resultForRoute(plan);
+ const map=createRouteMap(el,plan,res,false);
+ currentMap=map;
+ const label=$('#preview-route-summary');if(label&&res)label.textContent=routeKm(res.distance)+' · '+routeDuration(res.duration)+' on foot';
+ else if(label)label.textContent='Route edited — calculate in planner';
+}

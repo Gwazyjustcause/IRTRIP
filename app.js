@@ -11,13 +11,13 @@ const fmtDate=d=>asDate(d).toLocaleDateString('en-IE',{day:'numeric',month:'shor
 const dayNum=d=>Number(d.slice(-2));
 const shortDay=d=>asDate(d).toLocaleDateString('en-IE',{weekday:'short',timeZone:'UTC'});
 const iconCat=c=>({'Art & culture':'✳︎','History':'▥','Shopping':'◇','Food':'♨︎','Nature':'✺','Travel':'↗','Family':'♡','Other':'·'}[c]||'·');
-const blankState=(revision=4)=>({
+const blankState=(revision=5)=>({
  version:1, planRevision:revision,
- days:TRIP.days.map((day,i)=>{const d=revision===2&&i<2?TRIP.v2Days[i]:revision===3&&i===1?TRIP.v3Day:day,schedule=revision===2&&i<2?TRIP.v2Schedules[i]:revision===3&&i===1?TRIP.v3Schedule:TRIP.schedules[i];return {date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:schedule.map((a,j)=>({id:a[6]||'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false,cost:a[4],mode:a[5],optional:Boolean(a[7])}))}}),
- places:TRIP.places.filter(p=>revision!==2||p[0]!=='park-merrion').map(p=>{const old=revision===2?TRIP.v2PlaceValues.find(x=>x[0]===p[0]):revision===3?TRIP.v3PlaceValues.find(x=>x[0]===p[0]):null;return {id:p[0],name:p[1],category:p[2],address:p[3],lat:p[4],lng:p[5],notes:old?old[1]:p[6],url:old?old[2]:p[7],estimate:old?old[3]:p[8]}}),
+ days:TRIP.days.map((day,i)=>{const d=revision===2&&i<2?TRIP.v2Days[i]:revision===3&&i===1?TRIP.v3Day:revision<5?TRIP.v4Days[i]:day,schedule=revision===2&&i<2?TRIP.v2Schedules[i]:revision===3&&i===1?TRIP.v3Schedule:revision<5?TRIP.v4Schedules[i]:TRIP.schedules[i];return {date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:schedule.map((a,j)=>({id:a[6]||'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false,cost:a[4],mode:a[5],optional:Boolean(a[7])}))}}),
+ places:TRIP.places.filter(p=>(revision!==2||p[0]!=='park-merrion')&&(revision===5||!TRIP.guideNewPlaces.includes(p[0]))).map(p=>{const pre=revision===2?TRIP.v2PlaceValues.find(x=>x[0]===p[0]):revision===3?TRIP.v3PlaceValues.find(x=>x[0]===p[0]):null,old=revision<5?TRIP.v4PlaceValues.find(x=>x[0]===p[0]):null,details=pre||old;return {id:p[0],name:p[1],category:p[2],address:p[3],lat:old?old[4]:p[4],lng:old?old[5]:p[5],notes:details?details[1]:p[6],url:details?details[2]:p[7],estimate:details?details[3]:p[8]}}),
  checks:TRIP.checklist.map((c,i)=>({id:'c'+i,group:c[0],text:c[1],done:false})),
  budget:Object.fromEntries(TRIP.budget),
- expenses:[], selectedDay:0
+ expenses:[], selectedDay:0,dayChoices:[...GUIDE_DEFAULT_CHOICES],routePlans:{}
 });
 let localOkay=true, startupNotice='';
 function validate(raw){
@@ -42,11 +42,14 @@ function validate(raw){
  const checks=list(raw.checks,500).map(c=>({id:unique(c.id),group:str(c.group,100),text:str(c.text,300),done:Boolean(c.done)}));
  const budget=Object.fromEntries(TRIP.expenses.map(c=>[c,num(raw.budget[c])]));
  const expenses=list(raw.expenses,1000).map(e=>({id:unique(e.id),name:str(e.name,180),category:opt(e.category,TRIP.expenses),amount:num(e.amount),date:str(e.date,10),payer:opt(e.payer,TRIP.people),notes:str(e.notes,1000)}));
- return upgradePlan({version:1,planRevision:raw.planRevision===4?4:raw.planRevision===3?3:raw.planRevision===2?2:1,days,places,checks,budget,expenses,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))});
+ const dayChoices=Array.isArray(raw.dayChoices)&&raw.dayChoices.length===8?raw.dayChoices.map((x,i)=>i<2||i===7?true:Boolean(x)):[...GUIDE_DEFAULT_CHOICES];
+ const routePlans={};for(const preset of GUIDE_PRESETS){const p=raw.routePlans?.[preset.key];if(!p||!Array.isArray(p.stops)||p.stops.length>25||!['walk','drive'].includes(p.mode)||typeof p.start!=='string'||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(p.start))continue;routePlans[preset.key]={mode:p.mode,start:p.start,stops:p.stops.filter(s=>s&&placeIds.has(s.placeId)&&Number.isFinite(s.dwell)&&s.dwell>=0&&s.dwell<=600).map(s=>({placeId:s.placeId,dwell:Math.round(s.dwell)}))}}
+ return upgradePlan({version:1,planRevision:raw.planRevision===5?5:raw.planRevision===4?4:raw.planRevision===3?3:raw.planRevision===2?2:1,days,places,checks,budget,expenses,dayChoices,routePlans,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))});
 }
 function upgradePlan(s){
- if(s.planRevision===4)return s;
- if(s.planRevision===3)return upgradeJervis(s);
+ if(s.planRevision===5)return s;
+ if(s.planRevision===4)return upgradeGuide(s);
+ if(s.planRevision===3)return upgradeGuide(upgradeJervis(s));
  if(s.planRevision===1){
  const fresh=blankState(2);
  for(const p of fresh.places){
@@ -69,7 +72,7 @@ function upgradePlan(s){
  });
  s.planRevision=2;
  }
- return upgradeJervis(upgradeSunday(s));
+ return upgradeGuide(upgradeJervis(upgradeSunday(s)));
 }
 function upgradeSunday(s){
  const old=blankState(2),fresh=blankState(3),oActs=old.days.slice(0,2).flatMap(d=>d.activities);
@@ -118,7 +121,7 @@ function upgradeSunday(s){
  return s;
 }
 function upgradeJervis(s){
- const prior=blankState(3),fresh=blankState(),day=s.days[1],before=prior.days[1],after=fresh.days[1];
+ const prior=blankState(3),fresh=blankState(4),day=s.days[1],before=prior.days[1],after=fresh.days[1];
  const parking=fresh.places.find(p=>p.id==='park-dublin');
  const ids=new Set([...s.places,...s.days.flatMap(d=>d.activities),...s.checks,...s.expenses].map(x=>x.id));
  if(!s.places.some(p=>p.id===parking.id)&&!ids.has(parking.id)){s.places.push(parking);ids.add(parking.id)}
@@ -155,6 +158,21 @@ function upgradeJervis(s){
  }
  s.planRevision=4;return s;
 }
+function upgradeGuide(s){
+ const old=blankState(4),fresh=blankState(5),used=new Set([...s.places,...s.days.flatMap(d=>d.activities),...s.checks,...s.expenses].map(x=>x.id));
+ for(const p of fresh.places){const current=s.places.find(x=>x.id===p.id);if(!current){if(TRIP.guideNewPlaces.includes(p.id)&&!used.has(p.id)){s.places.push(p);used.add(p.id)}continue}
+   const previous=old.places.find(x=>x.id===p.id);if(previous){for(const k of ['notes','url','estimate','lat','lng'])if(current[k]===previous[k])current[k]=p[k]}
+ }
+ for(let i=0;i<8;i++){const day=s.days[i],before=old.days[i],after=fresh.days[i];
+   for(const k of ['title','location','status','summary','image','notes'])if(day[k]===before[k])day[k]=after[k];
+   for(const def of after.activities){const prior=before.activities.find(a=>a.id===def.id),existing=day.activities.find(a=>a.id===def.id);
+     if(existing&&prior){for(const k of ['time','title','placeId','notes','cost','mode','optional'])if(existing[k]===prior[k])existing[k]=def[k]}
+     else if(!prior&&!used.has(def.id)&&(!def.placeId||s.places.some(p=>p.id===def.placeId))){const laterIds=new Set(after.activities.slice(after.activities.indexOf(def)+1).map(a=>a.id)),at=day.activities.findIndex(a=>laterIds.has(a.id));day.activities.splice(at===-1?day.activities.length:at,0,{...def});used.add(def.id)}
+   }
+   for(const a of day.activities)if(a.placeId&&!s.places.some(p=>p.id===a.placeId))a.placeId='';
+ }
+ s.dayChoices??=[...GUIDE_DEFAULT_CHOICES];s.routePlans??={};s.planRevision=5;return s;
+}
 let state;
 try{const saved=localStorage.getItem(KEY);state=saved?validate(JSON.parse(saved)):blankState()}catch(e){state=blankState();localOkay=false;startupNotice='Saved data could not be loaded. Export or import a backup before making changes.'}
 if(localOkay&&[['Transport',100],['Food',180],['Activities',60],['Shopping',100],['Accommodation',0],['Other',40]].every(([c,n])=>state.budget[c]===n)){
@@ -162,8 +180,8 @@ if(localOkay&&[['Transport',100],['Food',180],['Activities',60],['Shopping',100]
  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){localOkay=false;startupNotice='Budget updated for this session; local saving is unavailable.'}
 }
 let tab='itinerary', placeFilter='All',placeQuery='',mapFilter='all',expenseFilter='All', currentMap=null, markers={}, toastTimer, editHandler=null, editingId='';
-const validTabs=['itinerary','map','saved','budget','checklist','settings'];
-const labels={itinerary:'Itinerary',map:'Map',saved:'Saved places',budget:'Budget',checklist:'Checklist',settings:'Trip settings'};
+const validTabs=['itinerary','route','map','saved','budget','checklist','settings'];
+const labels={itinerary:'Travel guide',route:'Route planner',map:'Map',saved:'Saved places',budget:'Budget',checklist:'Checklist',settings:'Trip settings'};
 const dialog=$('#dialog'), form=$('#editor');
 function persist(quiet=false){
  try{localStorage.setItem(KEY,JSON.stringify(state));localOkay=true;const el=$('.local-status');if(el)el.innerHTML='<i></i> Saved on this device';return true}
@@ -193,12 +211,12 @@ function header(title,desc,action=''){return '<div class="section-head"><div cla
 function progress(done,total){return '<div class="progress" role="progressbar" aria-label="Progress" aria-valuenow="'+done+'" aria-valuemax="'+Math.max(total,1)+'"><i style="width:'+Math.min(100,total?done/total*100:0)+'%"></i></div>'}
 function pill(status){return '<span class="pill '+esc(status.toLowerCase())+'">'+esc(status)+'</span>'}
 function render(){
- if(currentMap){currentMap.remove();currentMap=null;markers={}}
+ if(currentMap){currentMap.stop();currentMap.remove();currentMap=null;markers={}}
  $$('.navigation button,.mobile-nav button').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $('#breadcrumb').textContent='Your trip / '+labels[tab];
  const body=$('#view');
- body.innerHTML=({itinerary:renderItinerary,map:renderMap,saved:renderPlaces,budget:renderBudget,checklist:renderChecklist,settings:renderSettings}[tab])();
- if(tab==='map')initMap();
+ body.innerHTML=({itinerary:renderTravelGuide,route:renderRoutePlanner,map:renderMap,saved:renderPlaces,budget:renderBudget,checklist:renderChecklist,settings:renderSettings}[tab])();
+ if(tab==='map')initMap();else if(tab==='route')initRoutePlanner();else if(tab==='itinerary')initGuidePreview();
 }
 function renderItinerary(){
  const d=day(), count=daysLeft(), tripEnded=count<-7, travelling=count<=0&&!tripEnded;
@@ -259,13 +277,13 @@ function initMap(){
 function fitMap(){if(!currentMap)return;const m=Object.values(markers);if(m.length===1){currentMap.setView(m[0].getLatLng(),14)}else if(m.length){currentMap.fitBounds(L.featureGroup(m).getBounds(),{padding:[35,35],maxZoom:14})}else currentMap.setView([52.8,-7.2],7)}
 function spentFor(c){return state.expenses.filter(e=>e.category===c).reduce((a,e)=>a+e.amount,0)}
 function renderBudget(){
- const total=Object.values(state.budget).reduce((a,v)=>a+v,0),actual=state.expenses.reduce((a,e)=>a+e.amount,0), left=total-actual,forecast=plannedTotals(state.days.flatMap(d=>d.activities));
+ const total=Object.values(state.budget).reduce((a,v)=>a+v,0),actual=state.expenses.reduce((a,e)=>a+e.amount,0), left=total-actual,forecast=tripForecast();
  const catRows=TRIP.expenses.map(c=>{const s=spentFor(c),b=state.budget[c];return '<div class="budget-line"><div class="row"><strong>'+esc(c)+'</strong><button data-action="edit-budget" data-cat="'+esc(c)+'">'+money(s)+' / '+money(b)+' ✎</button></div>'+progress(s,b)+'</div>'}).join('');
  const ex=state.expenses.filter(e=>expenseFilter==='All'||e.category===expenseFilter).slice().reverse();
  const exRows=ex.map(e=>'<div class="expense"><div class="left"><h3>'+esc(e.name)+'</h3><small>'+esc(e.date)+' · '+esc(e.category)+' · '+esc(e.payer)+'</small>'+(e.notes?'<p class="muted">'+esc(e.notes)+'</p>':'')+'</div><div class="right"><strong>'+money(e.amount)+'</strong><button class="icon-button" data-action="edit-expense" data-id="'+esc(e.id)+'" aria-label="Edit expense">✎</button></div></div>').join('');
  return header('Trip budget','Flights and rental are separate. Estimate costs for two and record actual spending.','<button class="primary" data-action="add-expense">+ Expense</button>')+
  '<div class="summary-grid"><div class="panel summary-card"><small>Planned</small><strong>'+money(total)+'</strong><p>Editable category totals</p></div><div class="panel summary-card"><small>Actual spent</small><strong>'+money(actual)+'</strong><p>'+state.expenses.length+' expense'+(state.expenses.length===1?'':'s')+'</p></div><div class="panel summary-card accent"><small>'+ (left<0?'Over budget':'Remaining')+'</small><strong>'+money(Math.abs(left))+'</strong><p>Against planned total</p></div></div>'+
- '<section class="panel panel-pad forecast"><div class="card-heading"><h3>Itinerary cost forecast</h3><small>For two</small></div><div class="forecast-grid"><div><small>Core plan</small><strong>'+money(forecast.base)+'</strong></div><div><small>Optional extras</small><strong>+ '+money(forecast.optional)+'</strong></div><div><small>'+(total-forecast.base>=0?'Headroom before extras':'Core plan over budget')+'</small><strong>'+money(Math.abs(total-forecast.base))+'</strong></div></div><p>Core plan + all optional items: '+money(forecast.base+forecast.optional)+'. Estimates only; not deducted from actual spending. Meals, fuel and tolls are allowances, flights and rental are excluded, purchases are extra. Dublin accommodation and overnight parking are not included until entered. Sunday Jervis parking is included.'+(forecast.unknown?' '+forecast.unknown+' prices are not set.':'')+'</p></section><div class="budget-grid"><section class="panel panel-pad"><div class="card-heading"><h3>Planned by category</h3><small>Tap amount to edit</small></div>'+catRows+'<div class="notice" style="margin-top:15px">The €300 starting budget is for two people, excluding prepaid flights and rental cost. Dublin accommodation is not yet priced; enter it if it is part of your €300 budget. Transport includes fuel, tolls and parking. Other is the emergency buffer. All amounts are editable estimates.</div></section><section class="panel panel-pad"><div class="card-heading"><h3>Expense log</h3><select id="expense-filter" aria-label="Filter expenses">'+options(['All',...TRIP.expenses],expenseFilter)+'</select></div>'+(exRows||'<div class="empty">No expenses logged yet.<br>Add an expense to start tracking.</div>')+'</section></div>';
+ '<section class="panel panel-pad forecast"><div class="card-heading"><h3>Itinerary cost forecast</h3><small>For two</small></div><div class="forecast-grid"><div><small>Selected itinerary</small><strong>'+money(forecast.base)+'</strong></div><div><small>Optional outings & extras</small><strong>+ '+money(forecast.optional)+'</strong></div><div><small>'+(total-forecast.base>=0?'Headroom before optional outings':'Selected plan over budget')+'</small><strong>'+money(Math.abs(total-forecast.base))+'</strong></div></div><p>Selected plan + all optional outings: '+money(forecast.base+forecast.optional)+'. Estimates only; not deducted from actual spending. Meals, fuel and tolls are allowances, flights and rental are excluded, purchases are extra. Dublin accommodation and overnight parking are not included until entered. Sunday Jervis parking is included. Select optional day trips in the travel guide to include their estimates.'+(forecast.unknown?' '+forecast.unknown+' prices are not set.':'')+'</p></section><div class="budget-grid"><section class="panel panel-pad"><div class="card-heading"><h3>Planned by category</h3><small>Tap amount to edit</small></div>'+catRows+'<div class="notice" style="margin-top:15px">The €300 starting budget is for two people, excluding prepaid flights and rental cost. Dublin accommodation is not yet priced; enter it if it is part of your €300 budget. Transport includes fuel, tolls and parking. Other is the emergency buffer. All amounts are editable estimates.</div></section><section class="panel panel-pad"><div class="card-heading"><h3>Expense log</h3><select id="expense-filter" aria-label="Filter expenses">'+options(['All',...TRIP.expenses],expenseFilter)+'</select></div>'+(exRows||'<div class="empty">No expenses logged yet.<br>Add an expense to start tracking.</div>')+'</section></div>';
 }
 function renderChecklist(){
  const done=state.checks.filter(c=>c.done).length,total=state.checks.length;
@@ -279,7 +297,7 @@ function renderSettings(){
  '<section class="panel"><h3>Offline use</h3><p>Once this site has loaded online and its offline cache is ready, the itinerary, budget, places and checklist can open offline. Online maps and external directions or websites need a connection. Add to your home screen using your browser menu if supported.</p><div class="button-row"><button class="secondary" data-action="offline-status">Check offline status</button></div></section>'+
  '<section class="panel"><h3>Trip details</h3><p>23–30 January 2027 · Clonmel base · two travellers · rental car. Dates are fixed to this trip. Tentative times are editable; confirm winter hours and bookings before visiting.</p><p style="margin-top:12px">The initial itinerary is hosted publicly on GitHub Pages. Personal notes and expenses entered in the app stay on this device; do not enter sensitive identifiers in the public source files.</p></section>'+
  '<section class="panel"><h3>Reset local changes</h3><p>Restore the original itinerary and remove your local edits, expenses and checklist progress. This cannot be undone without an exported backup.</p><div class="button-row"><button class="danger" data-action="reset">Reset to defaults</button></div></section>'+
- '<section class="panel"><h3>Photo credits & map data</h3><ul><li>'+link('https://commons.wikimedia.org/wiki/File:Copper_Coast_UNESCO_Global_Geopark_14.jpg','Copper Coast — Pocyun photograph')+' · '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</li><li>'+link("https://commons.wikimedia.org/wiki/File:Ha%27_Penny_Bridge_over_the_river_Lilley.jpg",'Dublin — Curtiscmb')+' · '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</li><li>'+link('https://commons.wikimedia.org/wiki/File:Kilkenny_Castle_from_river.jpg','Kilkenny — Stevage')+' · '+link('https://creativecommons.org/licenses/by-sa/2.5/','CC BY-SA 2.5')+'</li></ul><p>Images resized and converted to WebP; displayed with CSS crops. Maps: '+link('https://www.openstreetmap.org/copyright','OpenStreetMap contributors')+'; map interface: '+link('https://leafletjs.com/','Leaflet')+' (BSD 2-Clause); offline outline: '+link('https://www.naturalearthdata.com/','Natural Earth')+' (public domain).</p></section></div>';
+ '<section class="panel"><h3>Photo credits & map data</h3><ul><li>'+link('https://commons.wikimedia.org/wiki/File:Copper_Coast_UNESCO_Global_Geopark_14.jpg','Copper Coast — Pocyun photograph')+' · '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</li><li>'+link("https://commons.wikimedia.org/wiki/File:Ha%27_Penny_Bridge_over_the_river_Lilley.jpg",'Dublin — Curtiscmb')+' · '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</li><li>'+link('https://commons.wikimedia.org/wiki/File:Kilkenny_Castle_from_river.jpg','Kilkenny — Stevage')+' · '+link('https://creativecommons.org/licenses/by-sa/2.5/','CC BY-SA 2.5')+'</li>'+GUIDE_PHOTO_CREDITS.map(c=>'<li>'+link(c[3],c[0]+' — '+c[1])+' · '+link(c[4],c[2])+'</li>').join('')+'</ul><p>Images resized and converted to WebP; displayed with CSS crops. Maps: '+link('https://www.openstreetmap.org/copyright','OpenStreetMap contributors')+'; map interface: '+link('https://leafletjs.com/','Leaflet')+' (BSD 2-Clause); offline outline: '+link('https://www.naturalearthdata.com/','Natural Earth')+' (public domain). Route calculation: '+link('https://routing.openstreetmap.de/','FOSSGIS / OSRM')+'. Address search: '+link('https://nominatim.openstreetmap.org/','Nominatim')+'. Route searches are sent to those providers when requested.</p></section></div>';
 }
 function switchTab(name,scroll=true){if(!validTabs.includes(name))return;tab=name;if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);render();if(scroll)window.scrollTo({top:0,behavior:'instant'})}
 function field(name,label,value='',type='text',extra=''){
@@ -350,6 +368,10 @@ document.addEventListener('click',e=>{
  const nav=e.target.closest('[data-tab]');if(nav){switchTab(nav.dataset.tab);return}
  const b=e.target.closest('[data-action]');if(!b)return;
  const action=b.dataset.action,id=b.dataset.id;
+ if(handleRouteAction(action,b))return;
+ if(action==='guide-jump'){const el=$('#guide-day-'+Number(b.dataset.index));if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(action==='guide-include'){const i=Number(b.dataset.index);if(i>=2&&i<=6){state.dayChoices[i]=!state.dayChoices[i];change(state.dayChoices[i]?'Outing included in estimate.':'Outing moved to optional.')}return}
+ if(b.dataset.day!==undefined&&['edit-day','edit-act','add-act'].includes(action)){state.selectedDay=Math.max(0,Math.min(7,Number(b.dataset.day)||0))}
  if(action==='day'){state.selectedDay=+b.dataset.index;change();return}
  if(action==='edit-day')return editDay();
  if(action==='add-act')return editActivity();
@@ -379,10 +401,19 @@ document.addEventListener('input',e=>{
  if(e.target.id==='place-search'){placeQuery=e.target.value;$('#places-list').innerHTML=placeCards();$('#place-count').textContent=applyPlaceFilter().length+' places'}
 });
 document.addEventListener('change',e=>{
+ if(e.target.id==='route-day'){const p=GUIDE_PRESETS.find(p=>p.day===Number(e.target.value));if(p)routeOpen(p.key);return}
+ if(e.target.id==='route-section'){routeOpen(e.target.value);return}
+ if(e.target.id==='route-start'){if(e.target.value)routeEdit(p=>p.start=e.target.value);return}
+ if(e.target.dataset.routeDwell!==undefined){routeSetDwell(Number(e.target.dataset.routeDwell),e.target.value);return}
  if(e.target.id==='place-filter'){placeFilter=e.target.value;$('#places-list').innerHTML=placeCards();$('#place-count').textContent=applyPlaceFilter().length+' places'}
  if(e.target.id==='map-filter'){mapFilter=e.target.value;render()}
  if(e.target.id==='expense-filter'){expenseFilter=e.target.value;render()}
 });
+document.addEventListener('keydown',e=>{if(e.target.id==='route-search'&&e.key==='Enter'){e.preventDefault();routeSearch()}});
+document.addEventListener('dragstart',e=>{const row=e.target.closest('.route-stop[draggable]');if(!row||e.target.closest('input,button')){if(row)e.preventDefault();return}routeDrag=Number(row.dataset.routeIndex);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(routeDrag));row.classList.add('route-dragging')});
+document.addEventListener('dragover',e=>{if(routeDrag!==null&&e.target.closest('.route-stop-wrap'))e.preventDefault()});
+document.addEventListener('drop',e=>{const row=e.target.closest('.route-stop-wrap');if(!row||routeDrag===null)return;e.preventDefault();const from=routeDrag;routeDrag=null;routeMove(from,Number(row.dataset.routeIndex))});
+document.addEventListener('dragend',()=>{routeDrag=null;document.querySelectorAll('.route-dragging').forEach(x=>x.classList.remove('route-dragging'))});
 window.addEventListener('hashchange',()=>switchTab(location.hash.slice(1)||'itinerary'));
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&!dialog.open){try{state=validate(JSON.parse(e.newValue));render()}catch{}}});
 switchTab(validTabs.includes(location.hash.slice(1))?location.hash.slice(1):'itinerary',false);

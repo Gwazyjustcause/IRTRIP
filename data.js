@@ -41,7 +41,7 @@ const TRIP = {
       "Planned",
       "Art, manga, Korean lunch and military history; then drive to Clonmel.",
       "dublin",
-      "Check out and park at Jervis Shopping Centre (€15 daily maximum for one car, Sunday 09:30–20:00). Leave the car there all day. Explore the city on foot, then walk back to the same car park before leaving for Clonmel. Suggested walking loop is about 7.7 km / 1 h 33 min, excluding stops."
+      "Check out and park at Jervis Shopping Centre (€15 daily maximum for one car, Sunday 09:30–20:00). Leave the car there all day. Explore the city on foot, then walk back to the same car park before leaving for Clonmel. Suggested walking loop is about 7.7 km / about 1 h 43 min, excluding stops."
     ],
     [
       "2027-01-25",
@@ -54,12 +54,12 @@ const TRIP = {
     ],
     [
       "2027-01-26",
-      "Time with family",
+      "Clonmel at a slower pace",
       "Clonmel",
-      "Flexible",
-      "No rush, no schedule.",
+      "Idea",
+      "Local history, contemporary art and a riverside walk before family time.",
       "",
-      "Free day to relax or add something local."
+      "Optional half-day local outing. Start at the museum, walk to the arts centre and Old Bridge, then spend time with family. If galleries are closed, take the riverside walk only (weather permitting)."
     ],
     [
       "2027-01-27",
@@ -86,7 +86,7 @@ const TRIP = {
       "Idea",
       "Colourful streets, maritime history and a city lunch.",
       "",
-      "Optional longer road trip. About 223 km / 2 h 44 min round trip via Cork. Alternatively, keep the day for family. Allow time to pack. Optional costs are excluded from the core plan; park once in Cobh and, only if visiting Cork, once in Cork."
+      "Optional longer road trip. About 223 km / 2 h 44 min round trip via Cork. Alternatively, keep the day for family. Allow time to pack. This whole outing is optional; park once in Cobh and, only if visiting Cork, once in Cork."
     ],
     [
       "2027-01-30",
@@ -104,8 +104,8 @@ const TRIP = {
       "National Gallery of Ireland",
       "Art & culture",
       "Merrion Square West, Dublin 2, Ireland",
-      53.3409,
-      -6.2525,
+      53.340897,
+      -6.252296,
       "Free permanent collection; Sunday 11:00–17:30. Irish and European paintings.",
       "https://www.nationalgallery.ie/visit-us/opening-hours",
       0
@@ -115,8 +115,8 @@ const TRIP = {
       "Forbidden Planet Dublin",
       "Shopping",
       "5 Crampton Quay, Dublin 2, Ireland",
-      53.3458,
-      -6.2626,
+      53.346103,
+      -6.262183,
       "Manga, comics, art books, figures and model kits. Sunday 11:00–18:00. Free to browse; purchases extra.",
       "https://forbiddenplanet.co.uk/our-stores/dublin/",
       0
@@ -126,8 +126,8 @@ const TRIP = {
       "The Library Project",
       "Art & culture",
       "4 Temple Bar Street, Dublin 2, Ireland",
-      53.3453,
-      -6.265,
+      53.345634,
+      -6.26406,
       "Independent art, photography and visual-culture bookshop. Normal Sunday hours 12:00–18:00; site lists conflicting seasonal closure notices, so confirm January access/exhibition. Free to browse; purchases extra.",
       "https://www.thelibraryproject.ie/pages/contact",
       0
@@ -137,8 +137,8 @@ const TRIP = {
       "Sub-City Comics",
       "Shopping",
       "53 Mary Street, Dublin 1, Ireland",
-      53.348,
-      -6.2667,
+      53.348739,
+      -6.267575,
       "Irish independent comic shop. Verify Sunday hours before visiting. Free to browse; purchases extra.",
       "https://www.subcitycomics.ie/pages/about-us",
       0
@@ -148,8 +148,8 @@ const TRIP = {
       "Kimchi Hophouse",
       "Food",
       "160–161 Parnell Street, Dublin 1, Ireland",
-      53.3532,
-      -6.2627,
+      53.353057,
+      -6.260832,
       "Korean lunch! Try bibimbap, rabokki, japchae or kimchi fried rice. Budget around €35–45 for two. Restaurant opens 12:00 on Sundays.",
       "https://www.kimchihophouse.ie/menus/",
       40
@@ -159,8 +159,8 @@ const TRIP = {
       "Collins Barracks — National Museum",
       "History",
       "Benburb Street, Dublin 7, Ireland",
-      53.3485,
-      -6.2866,
+      53.348367,
+      -6.28581,
       "Free entry; Soldiers & Chiefs and decorative arts. Sunday 13:00–17:00. Call +353 1 677 7444 to check military exhibition access.",
       "https://www.museum.ie/en-IE/Museums/Decorative-Arts-History",
       0
@@ -203,8 +203,8 @@ const TRIP = {
       "Kilkenny Castle",
       "History",
       "The Parade, Kilkenny, Ireland",
-      52.6507,
-      -7.2494,
+      52.65044007,
+      -7.24930127,
       "Gardens and parklands are free; castle self-guided ticket currently €8/adult (€16 for two). Winter hours 09:30–17:00 (last entry 16:30); verify January rates.",
       "https://www.kilkennycastle.ie/tickets-and-times/",
       16
@@ -214,8 +214,8 @@ const TRIP = {
       "Kilkenny Design Centre",
       "Art & culture",
       "Castle Yard, Kilkenny, Ireland",
-      52.6497,
-      -7.2494,
+      52.64985443,
+      -7.24953704,
       "Browse Irish art and design; verify individual shop hours. Free to browse; purchases extra.",
       "",
       0
@@ -225,8 +225,8 @@ const TRIP = {
       "Waterford Medieval Museum",
       "History",
       "Cathedral Square, Waterford, Ireland",
-      52.2597,
-      -7.1066,
+      52.26001904,
+      -7.10702892,
       "Viking Triangle streets are free; Medieval Museum ticket currently €10/adult (€20 for two). Check opening hours.",
       "https://waterfordtreasures.com/plan-your-visit/",
       20
@@ -269,8 +269,8 @@ const TRIP = {
       "Titanic Experience Cobh",
       "History",
       "Casement Square, Cobh, County Cork, Ireland",
-      51.8493,
-      -8.295,
+      51.85003407,
+      -8.29467126,
       "Guided maritime history experience; winter opening published as 10:00–17:30. Advance booking recommended; current adult ticket €13.",
       "https://titanicexperiencecobh.ie/plan-your-visit/",
       26
@@ -280,8 +280,8 @@ const TRIP = {
       "Cobh Harbour",
       "Nature",
       "Cobh, County Cork, Ireland",
-      51.8503,
-      -8.2943,
+      51.85032886,
+      -8.29538764,
       "Colourful streets, St Colman’s Cathedral and harbour views.",
       "",
       0
@@ -346,8 +346,8 @@ const TRIP = {
       "St Canice’s Council Car Park",
       "Travel",
       "Dean Street, Kilkenny, Ireland",
-      52.655217,
-      -7.259888,
+      52.65510839,
+      -7.2598936,
       "Council long-stay tariff €0.50/hour, maximum €3/day. Check signage. Walk from here to the medieval centre.",
       "https://www.kilkennycoco.ie/eng/services/traffic/parking/barriered-and-non-barriered-car-parks/",
       3
@@ -357,8 +357,8 @@ const TRIP = {
       "Dungarvan harbour parking",
       "Travel",
       "Davitts Quay, Dungarvan, Ireland",
-      null,
-      null,
+      52.091739,
+      -7.621199,
       "Find a legal pay-and-display space near the harbour; €3 is a planning allowance, not a confirmed tariff. Check duration limits.",
       "https://waterfordcouncil.ie/services/roads-transport/parking/parking-in-dungarvan/",
       3
@@ -368,8 +368,8 @@ const TRIP = {
       "APCOA Park Road Car Park",
       "Travel",
       "Park Road, Waterford, Ireland",
-      null,
-      null,
+      52.25734137,
+      -7.10259597,
       "Published €3.50/day; operator lists coin payment. Check signs and bring change.",
       "https://www.apcoa.ie/location-overview/location/waterford/park-road-waterford",
       3.5
@@ -379,8 +379,8 @@ const TRIP = {
       "Five Foot Way Car Park",
       "Travel",
       "Five Foot Way, Cobh, County Cork, P24 R968, Ireland",
-      null,
-      null,
+      51.84717063,
+      -8.30722444,
       "Free public car park, approximately 1 km from the centre. Check space availability and signs.",
       "https://www.spikeislandcork.ie/visit-us/",
       0
@@ -390,8 +390,8 @@ const TRIP = {
       "North Main Street Car Park",
       "Travel",
       "North Main Street, Cork, Ireland",
-      null,
-      null,
+      51.90100709,
+      -8.4777034,
       "€5.50 for up to 2 hours, €8 for up to 3 hours (tariff from 2 September 2026). Saturday 07:30–21:30; check signage.",
       "https://www.corkcity.ie/en/council-services/services/parking-services/i-need-a-city-centre-car-park/city-centre-car-parks/",
       8
@@ -405,6 +405,94 @@ const TRIP = {
       -6.2471,
       "Free-street-parking alternative only, not part of the selected Sunday plan. Some marked bays on Merrion Square East/North are listed as weekday or Monday–Saturday pay-and-display; check exact signs.",
       "https://www.dublincity.ie/residential/parking-dublin-city-centre/pay-and-display-parking",
+      0
+    ],
+    [
+      "abbey",
+      "Black Abbey",
+      "History",
+      "Abbey Street, Kilkenny, Ireland",
+      52.65394897,
+      -7.2576147,
+      "Medieval Dominican church with stained glass; visit respectfully if open, or enjoy the exterior. No admission allowance.",
+      "https://visitkilkenny.ie/black_abbey/",
+      0
+    ],
+    [
+      "museum-clonmel",
+      "Tipperary Museum of Hidden History",
+      "History",
+      "Mick Delahunty Square, Clonmel, Ireland",
+      52.35548796,
+      -7.6988412,
+      "Free museum exploring local history; Tuesday–Saturday. Check exact winter hours.",
+      "https://tipperarymuseum.ie/",
+      0
+    ],
+    [
+      "arts-clonmel",
+      "South Tipperary Arts Centre",
+      "Art & culture",
+      "Nelson Street, Clonmel, Ireland",
+      52.35304212,
+      -7.69861076,
+      "Contemporary exhibitions; open Tuesday–Saturday when exhibitions are running. Confirm January programme.",
+      "https://www.southtippartscentre.ie/visit",
+      0
+    ],
+    [
+      "bridge-clonmel",
+      "Old Bridge & River Suir",
+      "Nature",
+      "Old Bridge, Clonmel, Ireland",
+      52.35176,
+      -7.70407,
+      "Photograph the river and take a short riverside walk if weather and paths are safe.",
+      "",
+      0
+    ],
+    [
+      "waterford-art",
+      "Waterford Gallery of Art",
+      "Art & culture",
+      "31–32 O’Connell Street, Waterford, Ireland",
+      52.262614,
+      -7.116177,
+      "Free exhibition ‘Perspectives of the City: Waterford Past and Present’ scheduled through 30 January 2027; Tuesday–Saturday 10:00–17:00.",
+      "https://waterfordgalleryofart.ie/",
+      0
+    ],
+    [
+      "cathedral-cobh",
+      "St Colman’s Cathedral",
+      "History",
+      "Cathedral Place, Cobh, Ireland",
+      51.85144673,
+      -8.29364937,
+      "Neo-Gothic cathedral; exterior is a free photo stop. If open, visit respectfully between services.",
+      "https://cobhcathedralparish.ie/",
+      0
+    ],
+    [
+      "deck-cobh",
+      "Deck of Cards",
+      "Nature",
+      "West View, Cobh, Ireland",
+      51.85243765,
+      -8.29557532,
+      "Colourful hillside houses; photograph from public footpaths and respect residents.",
+      "",
+      0
+    ],
+    [
+      "english-market",
+      "The English Market",
+      "Food",
+      "Grand Parade, Cork, Ireland",
+      51.89764574,
+      -8.47500926,
+      "Historic covered food market: Monday–Saturday open until 18:00; free browsing, budgeted light lunch.",
+      "https://www.corkcity.ie/en/english-market/",
       0
     ]
   ],
@@ -605,6 +693,16 @@ const TRIP = {
         false
       ],
       [
+        "14:45",
+        "Black Abbey & medieval streets",
+        "abbey",
+        "See the medieval Dominican church and its stained-glass windows if open; walk back towards St Canice’s parking.",
+        0,
+        "walk",
+        "abbey2",
+        false
+      ],
+      [
         "15:30",
         "Walk back to the car",
         "park-kilkenny",
@@ -627,10 +725,40 @@ const TRIP = {
     ],
     [
       [
+        "11:00",
+        "Tipperary Museum of Hidden History",
+        "museum-clonmel",
+        "Free admission. Spend about 45–60 minutes discovering the county's local history.",
+        0,
+        "walk",
+        "local-museum",
+        false
+      ],
+      [
+        "12:00",
+        "South Tipperary Arts Centre",
+        "arts-clonmel",
+        "Check the exhibition programme. Spend 30–45 minutes here if open; no admission allowance assumed.",
+        0,
+        "walk",
+        "local-art",
+        false
+      ],
+      [
+        "13:00",
+        "Old Bridge & River Suir",
+        "bridge-clonmel",
+        "Take a short riverside walk and photographs; only if weather and path conditions are suitable.",
+        0,
+        "walk",
+        "local-bridge",
+        false
+      ],
+      [
+        "14:00",
+        "Lunch and family time",
         "",
-        "Family time",
-        "",
-        "An unplanned day. No outing costs assumed.",
+        "Eat with family and keep the afternoon free.",
         0,
         "none",
         "a3-0",
@@ -761,6 +889,16 @@ const TRIP = {
         false
       ],
       [
+        "14:00",
+        "Waterford Gallery of Art",
+        "waterford-art",
+        "Free ‘Perspectives of the City’ exhibition (scheduled through 30 January 2027); Thursday 10:00–17:00.",
+        0,
+        "walk",
+        "art5",
+        false
+      ],
+      [
         "15:00",
         "Walk back to the car",
         "park-waterford",
@@ -790,7 +928,7 @@ const TRIP = {
         26,
         "drive",
         "drive6",
-        true
+        false
       ],
       [
         "10:15",
@@ -800,7 +938,7 @@ const TRIP = {
         0,
         "none",
         "park6",
-        true
+        false
       ],
       [
         "10:30",
@@ -810,7 +948,27 @@ const TRIP = {
         0,
         "walk",
         "a6-0",
-        true
+        false
+      ],
+      [
+        "10:50",
+        "St Colman’s Cathedral",
+        "cathedral-cobh",
+        "See the cathedral exterior and, if open between services, take a look inside.",
+        0,
+        "walk",
+        "cathedral6",
+        false
+      ],
+      [
+        "11:10",
+        "Deck of Cards photo stop",
+        "deck-cobh",
+        "Colourful hillside houses; use public footpaths and respect residents.",
+        0,
+        "walk",
+        "deck6",
+        false
       ],
       [
         "11:30",
@@ -830,7 +988,7 @@ const TRIP = {
         0,
         "walk",
         "return6",
-        true
+        false
       ],
       [
         "13:30",
@@ -840,17 +998,17 @@ const TRIP = {
         8,
         "drive",
         "park6c",
-        true
+        false
       ],
       [
         "14:00",
-        "Cork city centre",
-        "cork",
-        "Explore on foot. Allow €15 for two for a light lunch; purchases extra.",
+        "Lunch at the English Market",
+        "english-market",
+        "Browse the covered market and have a light lunch for two. Friday open until 18:00.",
         15,
         "walk",
         "a6-2",
-        true
+        false
       ],
       [
         "15:45",
@@ -860,7 +1018,7 @@ const TRIP = {
         0,
         "walk",
         "return6c",
-        true
+        false
       ],
       [
         "16:00",
@@ -870,7 +1028,7 @@ const TRIP = {
         0,
         "drive",
         "home6",
-        true
+        false
       ]
     ],
     [
@@ -1554,5 +1712,707 @@ const TRIP = {
       "https://www.dublincity.ie/residential/parking-dublin-city-centre/pay-and-display-parking",
       0
     ]
+  ],
+  "v4Days": [
+    [
+      "2027-01-23",
+      "Arrival in Dublin",
+      "Dublin",
+      "Planned",
+      "Evening flight, rental car collection and overnight stay.",
+      "dublin",
+      "Arrive Saturday night, collect the rental car and stay in Dublin. Hotel/overnight parking price and exact location are not yet provided. Enter them in the schedule if they come out of the €300 budget."
+    ],
+    [
+      "2027-01-24",
+      "Dublin adventures",
+      "Dublin",
+      "Planned",
+      "Art, manga, Korean lunch and military history; then drive to Clonmel.",
+      "dublin",
+      "Check out and park at Jervis Shopping Centre (€15 daily maximum for one car, Sunday 09:30–20:00). Leave the car there all day. Explore the city on foot, then walk back to the same car park before leaving for Clonmel. Suggested walking loop is about 7.7 km / 1 h 33 min, excluding stops."
+    ],
+    [
+      "2027-01-25",
+      "Medieval Kilkenny",
+      "Kilkenny",
+      "Idea",
+      "Castle grounds, historic streets and Irish craft.",
+      "kilkenny",
+      "Suggested outing; swap with a family day if needed. About 103 km / 1 h 31 min round-trip driving (city centres). Park at St Canice’s, walk all day and return to the same car park."
+    ],
+    [
+      "2027-01-26",
+      "Time with family",
+      "Clonmel",
+      "Flexible",
+      "No rush, no schedule.",
+      "",
+      "Free day to relax or add something local."
+    ],
+    [
+      "2027-01-27",
+      "Mountains & the coast",
+      "Mahon Falls / Dungarvan",
+      "Idea",
+      "Waterfalls, green hills, wild sea and harbour views.",
+      "coast",
+      "Weather-dependent. Avoid exposed walks and mountain roads in poor visibility, ice or high winds. About 120 km / 2 h 14 min round-trip driving. Drive between Mahon Falls and Dungarvan; park once in Dungarvan and walk around its harbour."
+    ],
+    [
+      "2027-01-28",
+      "Waterford or a home day",
+      "Waterford",
+      "Idea",
+      "Viking history, museum collections and the waterfront.",
+      "",
+      "A good rainy-day option. About 105 km / 1 h 52 min round-trip driving. Park at Park Road; walk to the Viking Triangle, lunch and waterfront, then back to the car."
+    ],
+    [
+      "2027-01-29",
+      "Cobh & Cork (optional)",
+      "Cobh / Cork",
+      "Idea",
+      "Colourful streets, maritime history and a city lunch.",
+      "",
+      "Optional longer road trip. About 223 km / 2 h 44 min round trip via Cork. Alternatively, keep the day for family. Allow time to pack. Optional costs are excluded from the core plan; park once in Cobh and, only if visiting Cork, once in Cork."
+    ],
+    [
+      "2027-01-30",
+      "Homeward bound",
+      "Dublin Airport",
+      "Planned",
+      "Pack, return the rental car and fly home.",
+      "",
+      "Return timing depends on your flight and rental-car return arrangements. Add a generous buffer for the drive, refuelling and airport procedures."
+    ]
+  ],
+  "v4Schedules": [
+    [
+      [
+        "",
+        "Arrive in Dublin — evening",
+        "airport",
+        "Collect the rental car (already booked separately). Flight arrival time to be added.",
+        0,
+        "none",
+        "a0-0",
+        false
+      ],
+      [
+        "",
+        "Drive to accommodation",
+        "",
+        "Estimated fuel allowance for the airport-to-accommodation drive. Exact hotel address and parking to be confirmed.",
+        3,
+        "drive",
+        "hotel-drive",
+        false
+      ],
+      [
+        "",
+        "Overnight in Dublin",
+        "",
+        "Enter your accommodation and overnight parking cost here if it is part of the €300 budget. If already paid separately, set the cost to €0.",
+        null,
+        "none",
+        "hotel-night",
+        false
+      ]
+    ],
+    [
+      [
+        "10:00",
+        "Check out / pack the car",
+        "",
+        "Check out and leave in time to park around 10:30. Exact timing depends on where you're staying; keep valuables with you.",
+        0,
+        "none",
+        "checkout1",
+        false
+      ],
+      [
+        "10:30",
+        "Park at Jervis Shopping Centre",
+        "park-dublin",
+        "Selected parking for the whole day: €15 published daily maximum, Sunday 09:30–20:00. Use the shopping centre's own car park at 125 Abbey Street Upper, not the similarly named APCOA listing. Check January tariff and signs.",
+        15,
+        "drive",
+        "park0",
+        false
+      ],
+      [
+        "11:00",
+        "National Gallery of Ireland",
+        "gallery",
+        "Free permanent collection; Sunday 11:00–17:30. About 18 minutes on foot from Jervis.",
+        0,
+        "walk",
+        "a0-1",
+        false
+      ],
+      [
+        "12:20",
+        "Forbidden Planet",
+        "forbidden",
+        "Free browsing; manga & comic purchases extra. About 13 min on foot. Sunday 11:00–18:00.",
+        0,
+        "walk",
+        "a0-2",
+        false
+      ],
+      [
+        "12:45",
+        "The Library Project",
+        "library",
+        "Art books or an exhibition if open; normal Sunday hours 12:00–18:00. Seasonal exhibition/closure notices conflict; check before visiting. About 2 min on foot.",
+        0,
+        "walk",
+        "a0-3",
+        false
+      ],
+      [
+        "13:10",
+        "Sub-City Comics",
+        "subcity",
+        "Free browsing; purchases extra. About 6 min on foot. Verify Sunday hours.",
+        0,
+        "walk",
+        "a0-4",
+        false
+      ],
+      [
+        "13:40",
+        "Lunch at Kimchi Hophouse",
+        "kimchi",
+        "Allow €35–45 for two. Sunday restaurant opens at noon, about 9 min on foot. Table not booked.",
+        40,
+        "walk",
+        "a0-5",
+        false
+      ],
+      [
+        "15:10",
+        "Collins Barracks",
+        "barracks",
+        "Free entry; Sunday 13:00–17:00. Confirm Soldiers & Chiefs access. About 26 min walk from lunch.",
+        0,
+        "walk",
+        "a0-6",
+        false
+      ],
+      [
+        "16:00",
+        "Walk back to Jervis",
+        "park-dublin",
+        "About 18–19 minutes on foot from Collins Barracks. Collect the car; parking already counted.",
+        0,
+        "walk",
+        "return0",
+        false
+      ],
+      [
+        "",
+        "Hobby Airsoft — only if time permits",
+        "hobby",
+        "Optional drive after collecting the car. Sunday closing is 17:00, so skip unless you can arrive comfortably before closing. Free browsing; purchases extra.",
+        0,
+        "drive",
+        "a0-7",
+        true
+      ],
+      [
+        "17:00",
+        "Drive to Clonmel",
+        "clonmel",
+        "Approximate fuel/toll allowance for the drive to Clonmel plus local driving; Saturday airport transfer counted separately. Plan on about 2–2.5 hours, plus any stops/traffic.",
+        27,
+        "drive",
+        "a0-8",
+        false
+      ]
+    ],
+    [
+      [
+        "09:00",
+        "Drive to Kilkenny",
+        "park-kilkenny",
+        "Estimated round-trip fuel allowance for the day (about 103 km).",
+        13,
+        "drive",
+        "drive2",
+        false
+      ],
+      [
+        "10:15",
+        "Park at St Canice’s",
+        "park-kilkenny",
+        "€3 daily maximum. Leave the car here for the whole visit.",
+        3,
+        "none",
+        "park2",
+        false
+      ],
+      [
+        "10:30",
+        "Kilkenny Castle",
+        "kilkenny",
+        "Grounds are free. Visit the self-guided interior for €8/adult if desired.",
+        16,
+        "walk",
+        "a2-0",
+        false
+      ],
+      [
+        "12:30",
+        "Lunch in Kilkenny",
+        "",
+        "Budget €15 for two for snacks or a light lunch; pack lunch to save.",
+        15,
+        "walk",
+        "a2-1",
+        false
+      ],
+      [
+        "14:00",
+        "Irish art & design",
+        "design",
+        "Browse the Castle Yard and medieval streets. Purchases extra.",
+        0,
+        "walk",
+        "a2-2",
+        false
+      ],
+      [
+        "15:30",
+        "Walk back to the car",
+        "park-kilkenny",
+        "Parking already counted. Drive home when ready.",
+        0,
+        "walk",
+        "return2",
+        false
+      ],
+      [
+        "16:00",
+        "Return to Clonmel",
+        "clonmel",
+        "Round-trip fuel already counted.",
+        0,
+        "drive",
+        "home2",
+        false
+      ]
+    ],
+    [
+      [
+        "",
+        "Family time",
+        "",
+        "An unplanned day. No outing costs assumed.",
+        0,
+        "none",
+        "a3-0",
+        false
+      ]
+    ],
+    [
+      [
+        "09:00",
+        "Drive to Mahon Falls",
+        "mahon",
+        "Estimate for fuel for the whole day (about 120 km). Weather-dependent.",
+        14,
+        "drive",
+        "drive4",
+        false
+      ],
+      [
+        "10:00",
+        "Mahon Falls",
+        "mahon",
+        "Free walk; only if conditions and access are safe.",
+        0,
+        "walk",
+        "a4-0",
+        false
+      ],
+      [
+        "12:15",
+        "Drive to Dungarvan & park",
+        "park-dungarvan",
+        "Single harbour-side parking spot; budget €3, check local signs.",
+        3,
+        "drive",
+        "park4",
+        false
+      ],
+      [
+        "12:30",
+        "Lunch in Dungarvan",
+        "dungarvan",
+        "Allow €15 for two for a snack/light lunch, or pack food.",
+        15,
+        "walk",
+        "a4-1",
+        false
+      ],
+      [
+        "14:00",
+        "Harbour & photography",
+        "dungarvan",
+        "Walk around the harbour; free.",
+        0,
+        "walk",
+        "a4-2",
+        false
+      ],
+      [
+        "15:15",
+        "Walk back to the car",
+        "park-dungarvan",
+        "Parking already counted.",
+        0,
+        "walk",
+        "return4",
+        false
+      ],
+      [
+        "15:30",
+        "Return to Clonmel",
+        "clonmel",
+        "Round-trip fuel already counted.",
+        0,
+        "drive",
+        "home4",
+        false
+      ]
+    ],
+    [
+      [
+        "09:00",
+        "Drive to Waterford",
+        "park-waterford",
+        "Estimated round-trip fuel (about 105 km).",
+        13,
+        "drive",
+        "drive5",
+        false
+      ],
+      [
+        "10:15",
+        "Park on Park Road",
+        "park-waterford",
+        "Published €3.50/day for one car; bring coins.",
+        3.5,
+        "none",
+        "park5",
+        false
+      ],
+      [
+        "10:30",
+        "Viking Triangle",
+        "medieval",
+        "Explore historic streets for free.",
+        0,
+        "walk",
+        "a5-0",
+        false
+      ],
+      [
+        "11:00",
+        "Medieval Museum",
+        "medieval",
+        "Optional rainy-day museum; €10 per adult.",
+        20,
+        "none",
+        "museum5",
+        true
+      ],
+      [
+        "12:30",
+        "Lunch & Waterford waterfront",
+        "",
+        "Budget €15 for two for snacks/light lunch, or pack food.",
+        15,
+        "walk",
+        "a5-1",
+        false
+      ],
+      [
+        "15:00",
+        "Walk back to the car",
+        "park-waterford",
+        "Parking already counted.",
+        0,
+        "walk",
+        "return5",
+        false
+      ],
+      [
+        "15:30",
+        "Return to Clonmel",
+        "clonmel",
+        "Round-trip fuel already counted.",
+        0,
+        "drive",
+        "home5",
+        false
+      ]
+    ],
+    [
+      [
+        "08:30",
+        "Drive to Cobh",
+        "park-cobh",
+        "Optional day. Whole-day round-trip fuel allowance (about 223 km including Cork).",
+        26,
+        "drive",
+        "drive6",
+        true
+      ],
+      [
+        "10:15",
+        "Park at Five Foot Way",
+        "park-cobh",
+        "Free public parking; walk to the centre along the waterfront.",
+        0,
+        "none",
+        "park6",
+        true
+      ],
+      [
+        "10:30",
+        "Cobh waterfront",
+        "cobh",
+        "Photography and cathedral exterior. Free.",
+        0,
+        "walk",
+        "a6-0",
+        true
+      ],
+      [
+        "11:30",
+        "Titanic Experience",
+        "titanic",
+        "Optional guided tour, €13 per adult; reserve if desired.",
+        26,
+        "walk",
+        "a6-1",
+        true
+      ],
+      [
+        "12:45",
+        "Walk back to the car",
+        "park-cobh",
+        "Free parking, then drive to Cork or home.",
+        0,
+        "walk",
+        "return6",
+        true
+      ],
+      [
+        "13:30",
+        "Drive to Cork & park",
+        "park-cork",
+        "Optional Cork extension. Budget €8 for up to 3 hours.",
+        8,
+        "drive",
+        "park6c",
+        true
+      ],
+      [
+        "14:00",
+        "Cork city centre",
+        "cork",
+        "Explore on foot. Allow €15 for two for a light lunch; purchases extra.",
+        15,
+        "walk",
+        "a6-2",
+        true
+      ],
+      [
+        "15:45",
+        "Walk back to the car",
+        "park-cork",
+        "Parking already counted.",
+        0,
+        "walk",
+        "return6c",
+        true
+      ],
+      [
+        "16:00",
+        "Return to Clonmel",
+        "clonmel",
+        "Round-trip fuel already counted.",
+        0,
+        "drive",
+        "home6",
+        true
+      ]
+    ],
+    [
+      [
+        "",
+        "Pack and check out",
+        "",
+        "Check you have documents and belongings.",
+        0,
+        "none",
+        "a7-0",
+        false
+      ],
+      [
+        "",
+        "Return rental car / Dublin Airport",
+        "airport",
+        "Estimated fuel and possible tolls for the return drive; flights and rental excluded. Confirm flight time and refuelling requirements.",
+        28,
+        "drive",
+        "a7-1",
+        false
+      ]
+    ]
+  ],
+  "v4PlaceValues": [
+    [
+      "gallery",
+      "Free permanent collection; Sunday 11:00–17:30. Irish and European paintings.",
+      "https://www.nationalgallery.ie/visit-us/opening-hours",
+      0,
+      53.3409,
+      -6.2525
+    ],
+    [
+      "forbidden",
+      "Manga, comics, art books, figures and model kits. Sunday 11:00–18:00. Free to browse; purchases extra.",
+      "https://forbiddenplanet.co.uk/our-stores/dublin/",
+      0,
+      53.3458,
+      -6.2626
+    ],
+    [
+      "library",
+      "Independent art, photography and visual-culture bookshop. Normal Sunday hours 12:00–18:00; site lists conflicting seasonal closure notices, so confirm January access/exhibition. Free to browse; purchases extra.",
+      "https://www.thelibraryproject.ie/pages/contact",
+      0,
+      53.3453,
+      -6.265
+    ],
+    [
+      "subcity",
+      "Irish independent comic shop. Verify Sunday hours before visiting. Free to browse; purchases extra.",
+      "https://www.subcitycomics.ie/pages/about-us",
+      0,
+      53.348,
+      -6.2667
+    ],
+    [
+      "kimchi",
+      "Korean lunch! Try bibimbap, rabokki, japchae or kimchi fried rice. Budget around €35–45 for two. Restaurant opens 12:00 on Sundays.",
+      "https://www.kimchihophouse.ie/menus/",
+      40,
+      53.3532,
+      -6.2627
+    ],
+    [
+      "barracks",
+      "Free entry; Soldiers & Chiefs and decorative arts. Sunday 13:00–17:00. Call +353 1 677 7444 to check military exhibition access.",
+      "https://www.museum.ie/en-IE/Museums/Decorative-Arts-History",
+      0,
+      53.3485,
+      -6.2866
+    ],
+    [
+      "kilkenny",
+      "Gardens and parklands are free; castle self-guided ticket currently €8/adult (€16 for two). Winter hours 09:30–17:00 (last entry 16:30); verify January rates.",
+      "https://www.kilkennycastle.ie/tickets-and-times/",
+      16,
+      52.6507,
+      -7.2494
+    ],
+    [
+      "design",
+      "Browse Irish art and design; verify individual shop hours. Free to browse; purchases extra.",
+      "",
+      0,
+      52.6497,
+      -7.2494
+    ],
+    [
+      "medieval",
+      "Viking Triangle streets are free; Medieval Museum ticket currently €10/adult (€20 for two). Check opening hours.",
+      "https://waterfordtreasures.com/plan-your-visit/",
+      20,
+      52.2597,
+      -7.1066
+    ],
+    [
+      "titanic",
+      "Guided maritime history experience; winter opening published as 10:00–17:30. Advance booking recommended; current adult ticket €13.",
+      "https://titanicexperiencecobh.ie/plan-your-visit/",
+      26,
+      51.8493,
+      -8.295
+    ],
+    [
+      "cobh",
+      "Colourful streets, St Colman’s Cathedral and harbour views.",
+      "",
+      0,
+      51.8503,
+      -8.2943
+    ],
+    [
+      "park-kilkenny",
+      "Council long-stay tariff €0.50/hour, maximum €3/day. Check signage. Walk from here to the medieval centre.",
+      "https://www.kilkennycoco.ie/eng/services/traffic/parking/barriered-and-non-barriered-car-parks/",
+      3,
+      52.655217,
+      -7.259888
+    ],
+    [
+      "park-dungarvan",
+      "Find a legal pay-and-display space near the harbour; €3 is a planning allowance, not a confirmed tariff. Check duration limits.",
+      "https://waterfordcouncil.ie/services/roads-transport/parking/parking-in-dungarvan/",
+      3,
+      null,
+      null
+    ],
+    [
+      "park-waterford",
+      "Published €3.50/day; operator lists coin payment. Check signs and bring change.",
+      "https://www.apcoa.ie/location-overview/location/waterford/park-road-waterford",
+      3.5,
+      null,
+      null
+    ],
+    [
+      "park-cobh",
+      "Free public car park, approximately 1 km from the centre. Check space availability and signs.",
+      "https://www.spikeislandcork.ie/visit-us/",
+      0,
+      null,
+      null
+    ],
+    [
+      "park-cork",
+      "€5.50 for up to 2 hours, €8 for up to 3 hours (tariff from 2 September 2026). Saturday 07:30–21:30; check signage.",
+      "https://www.corkcity.ie/en/council-services/services/parking-services/i-need-a-city-centre-car-park/city-centre-car-parks/",
+      8,
+      null,
+      null
+    ]
+  ],
+  "guideNewPlaces": [
+    "abbey",
+    "museum-clonmel",
+    "arts-clonmel",
+    "bridge-clonmel",
+    "waterford-art",
+    "cathedral-cobh",
+    "deck-cobh",
+    "english-market"
   ]
 };

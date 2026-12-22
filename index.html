@@ -10,9 +10,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="assets/leaflet.css">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="guide.css">
 <script defer src="assets/leaflet.js"></script>
 <script defer src="data.js"></script>
 <script defer src="assets/outline.js"></script>
+<script defer src="assets/dublin-map.js"></script>
+<script defer src="guide-data.js"></script>
+<script defer src="guide-ui.js"></script>
+<script defer src="route.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
@@ -22,8 +27,8 @@
   <a class="brand" href="#itinerary" aria-label="Ireland 2027 home"><span class="logo">✳︎</span><span>IR<span class="brand-accent">TRIP.</span><small>IRELAND · 2027</small></span></a>
   <div class="trip-mini"><span class="eyebrow">THE WINTER EDITION</span><strong>23 — 30 Jan</strong><span>8 days · 2 travellers</span></div>
   <nav class="navigation" aria-label="Main navigation">
-    <button data-tab="itinerary"><span>▤</span> Itinerary</button>
-    <button data-tab="map"><span>⌖</span> Map</button>
+    <button data-tab="itinerary"><span>▤</span> Travel guide</button>
+    <button data-tab="route"><span>⌖</span> Route planner</button>
     <button data-tab="saved"><span>♡</span> Saved places</button>
     <button data-tab="budget"><span>€</span> Budget</button>
     <button data-tab="checklist"><span>☑︎</span> Checklist</button>
@@ -31,13 +36,13 @@
   <div class="side-bottom"><button class="subtle" data-tab="settings">⚙︎ &nbsp; Trip settings</button><div class="local-status"><i></i> Saved on this device</div></div>
 </aside>
 <main id="main">
-  <header class="topbar"><a class="mobile-brand" href="#itinerary"><span class="logo">✳︎</span> IRTRIP.</a><span id="breadcrumb">Your trip / Itinerary</span><button class="quiet" data-action="export" title="Export backup">↓ <span>Backup</span></button></header>
+  <header class="topbar"><a class="mobile-brand" href="#itinerary"><span class="logo">✳︎</span> IRTRIP.</a><span id="breadcrumb">Your trip / Travel guide</span><button class="quiet" data-action="export" title="Export backup">↓ <span>Backup</span></button></header>
   <section id="view" aria-live="polite"></section>
   <footer><span>IRTRIP. · A little adventure in Ireland.</span><button data-tab="settings" class="link-button">Settings & photo credits</button></footer>
 </main>
 </div>
 <nav class="mobile-nav" aria-label="Mobile navigation">
-  <button data-tab="itinerary"><span>▤</span>Plan</button><button data-tab="map"><span>⌖</span>Map</button><button data-tab="saved"><span>♡</span>Places</button><button data-tab="budget"><span>€</span>Budget</button><button data-tab="checklist"><span>☑︎</span>Checklist</button>
+  <button data-tab="itinerary"><span>▤</span>Plan</button><button data-tab="route"><span>⌖</span>Routes</button><button data-tab="saved"><span>♡</span>Places</button><button data-tab="budget"><span>€</span>Budget</button><button data-tab="checklist"><span>☑︎</span>Checklist</button>
 </nav>
 <dialog id="dialog" aria-labelledby="dialog-title">
 <form id="editor">
