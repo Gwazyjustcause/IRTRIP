@@ -12,8 +12,8 @@ const dayNum=d=>Number(d.slice(-2));
 const shortDay=d=>asDate(d).toLocaleDateString('en-IE',{weekday:'short',timeZone:'UTC'});
 const iconCat=c=>({'Art & culture':'✳︎','History':'▥','Shopping':'◇','Food':'♨︎','Nature':'✺','Travel':'↗','Family':'♡','Other':'·'}[c]||'·');
 const blankState=()=>({
- version:1,
- days:TRIP.days.map((d,i)=>({date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:TRIP.schedules[i].map((a,j)=>({id:'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false}))})),
+ version:1, planRevision:2,
+ days:TRIP.days.map((d,i)=>({date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:TRIP.schedules[i].map((a,j)=>({id:a[6]||'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false,cost:a[4],mode:a[5],optional:Boolean(a[7])}))})),
  places:TRIP.places.map(p=>({id:p[0],name:p[1],category:p[2],address:p[3],lat:p[4],lng:p[5],notes:p[6],url:p[7],estimate:p[8]})),
  checks:TRIP.checklist.map((c,i)=>({id:'c'+i,group:c[0],text:c[1],done:false})),
  budget:Object.fromEntries(TRIP.budget),
@@ -36,13 +36,36 @@ function validate(raw){
    return {date:d.date,title:str(d.title,150),location:str(d.location,180),status:opt(d.status,['Planned','Flexible','Idea']),summary:str(d.summary,500),image:opt(d.image,['','dublin','kilkenny','coast']),notes:str(d.notes,3000),activities:list(d.activities,500).map(a=>{
      if(a.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time))throw Error('Invalid activity time.');
      if(a.placeId&&!placeIds.has(a.placeId))throw Error('An activity refers to a missing place.');
-     return {id:unique(a.id),time:str(a.time,5),title:str(a.title,180),placeId:str(a.placeId,120),notes:str(a.notes,3000),done:Boolean(a.done)};
+     return {id:unique(a.id),time:str(a.time,5),title:str(a.title,180),placeId:str(a.placeId,120),notes:str(a.notes,3000),done:Boolean(a.done),cost:a.cost==null?null:num(a.cost),mode:a.mode===undefined?'none':opt(a.mode,['none','walk','drive']),optional:Boolean(a.optional)};
    })};
  });
  const checks=list(raw.checks,500).map(c=>({id:unique(c.id),group:str(c.group,100),text:str(c.text,300),done:Boolean(c.done)}));
  const budget=Object.fromEntries(TRIP.expenses.map(c=>[c,num(raw.budget[c])]));
  const expenses=list(raw.expenses,1000).map(e=>({id:unique(e.id),name:str(e.name,180),category:opt(e.category,TRIP.expenses),amount:num(e.amount),date:str(e.date,10),payer:opt(e.payer,TRIP.people),notes:str(e.notes,1000)}));
- return {version:1,days,places,checks,budget,expenses,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))};
+ return upgradePlan({version:1,planRevision:raw.planRevision===2?2:1,days,places,checks,budget,expenses,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))});
+}
+function upgradePlan(s){
+ if(s.planRevision===2)return s;
+ const fresh=blankState();
+ for(const p of fresh.places){
+   const existing=s.places.find(x=>x.id===p.id);
+   if(!existing){if(![...s.days.flatMap(d=>d.activities),...s.checks,...s.expenses].some(x=>x.id===p.id))s.places.push(p);continue}
+   const old=TRIP.previousPlaceValues.find(x=>x[0]===p.id);
+   if(old){if(existing.notes===old[1])existing.notes=p.notes;if(existing.url===old[2])existing.url=p.url;if(existing.estimate===old[3])existing.estimate=p.estimate}
+ }
+ s.days.forEach((d,i)=>{
+   const previous=TRIP.previousSchedules[i],next=fresh.days[i];
+   const same=d.activities.length===previous.length&&d.activities.every((a,j)=>a.id==='a'+i+'-'+j&&a.time===previous[j][0]&&a.title===previous[j][1]&&a.placeId===previous[j][2]&&a.notes===previous[j][3]);
+   if(same&&next.activities.every(a=>!a.placeId||s.places.some(p=>p.id===a.placeId))){
+     const done=new Map(d.activities.map(a=>[a.id,a.done]));
+     d.activities=next.activities.map(a=>({...a,done:done.get(a.id)||false}));
+   }else{
+     // Keep a customised schedule, filling new fields without replacing custom activities.
+     for(const a of d.activities){const def=next.activities.find(x=>x.id===a.id&&x.placeId===a.placeId);if(def){a.cost=def.cost;a.mode=def.mode;a.optional=def.optional}else if(a.cost===null){a.cost=s.places.find(p=>p.id===a.placeId)?.estimate??null}}
+   }
+   if(d.notes===TRIP.previousDayNotes[i])d.notes=next.notes;
+ });
+ s.planRevision=2;return s;
 }
 let state;
 try{const saved=localStorage.getItem(KEY);state=saved?validate(JSON.parse(saved)):blankState()}catch(e){state=blankState();localOkay=false;startupNotice='Saved data could not be loaded. Export or import a backup before making changes.'}
@@ -64,7 +87,14 @@ function getPlace(id){return state.places.find(p=>p.id===id)}
 function dayIndex(){return state.selectedDay}
 function day(){return state.days[dayIndex()]}
 function mapUrl(p){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([p.name,p.address].filter(Boolean).join(', '))}
-function driveUrl(p){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([p.name,p.address].filter(Boolean).join(', '))}
+function directionsUrl(p,mode='walk',from=null){const loc=x=>[x.name,x.address].filter(Boolean).join(', ');if(!p)return '';return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(loc(p))+'&travelmode='+(mode==='drive'?'driving':'walking')+(from&&from.id!==p.id?'&origin='+encodeURIComponent(loc(from)):'')}
+function previousPlace(activities,i){const prev=activities[i-1];return prev&&(!prev.optional||prev.done||activities[i].optional)?getPlace(prev.placeId)||null:null}
+function activityUrl(a,p,activities,i){return a.mode==='none'?mapUrl(p):directionsUrl(p,a.mode,previousPlace(activities,i))}
+function mapPlaceUrl(p){if(mapFilter==='all')return mapUrl(p);const acts=state.days[Number(mapFilter)]?.activities||[],i=acts.findIndex(a=>a.placeId===p.id);return i<0?mapUrl(p):activityUrl(acts[i],p,acts,i)}
+function walkRoute(ids){const ps=ids.map(getPlace);if(ps.some(p=>!p))return '';const loc=p=>[p.name,p.address].filter(Boolean).join(', ');return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+encodeURIComponent(loc(ps[0]))+'&destination='+encodeURIComponent(loc(ps.at(-1)))+'&waypoints='+encodeURIComponent(ps.slice(1,-1).map(loc).join('|'))}
+function modeLabel(mode){return mode==='walk'?'Walk':mode==='drive'?'Drive':'At location'}
+function plannedTotals(activities){return activities.reduce((t,a)=>{if(a.cost===null)t.unknown++;else t[a.optional?'optional':'base']+=a.cost;return t},{base:0,optional:0,unknown:0})}
+function costDetails(a){return '<span class="price-chip '+(a.cost===null?'unset':'')+'">'+(a.cost===null?'Price not set':a.cost===0?'€0':money(a.cost))+'</span><span class="mode-chip">'+modeLabel(a.mode)+'</span>'+(a.optional?'<span class="mode-chip optional-chip">Optional</span>':'')}
 function link(url,label,cls=''){const u=safeUrl(url);return u?'<a class="'+esc(cls)+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':''}
 function daysLeft(){
  const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
@@ -84,20 +114,20 @@ function render(){
 }
 function renderItinerary(){
  const d=day(), count=daysLeft(), tripEnded=count<-7, travelling=count<=0&&!tripEnded;
- const done=d.activities.filter(x=>x.done).length,total=d.activities.length;
+ const done=d.activities.filter(x=>x.done).length,total=d.activities.length,est=plannedTotals(d.activities);
  const dateTabs=state.days.map((x,i)=>'<button class="day-tab '+(i===dayIndex()?'active':'')+'" data-action="day" data-index="'+i+'" aria-pressed="'+(i===dayIndex())+'" title="'+esc(x.location)+'"><span class="day-week">'+shortDay(x.date)+'</span><strong>'+dayNum(x.date)+'</strong><span class="day-label">'+esc(x.location.split(' / ')[0])+'</span><i class="'+x.status.toLowerCase()+'"></i></button>').join('');
  const rows=d.activities.map((a,i)=>{
    const p=getPlace(a.placeId);
-   return '<div class="activity '+(a.done?'done':'')+'"><div class="time">'+esc(a.time||'Anytime')+'</div><button class="tick '+(a.done?'checked':'')+'" data-action="toggle-act" data-id="'+esc(a.id)+'" aria-label="'+(a.done?'Mark incomplete':'Complete activity')+'" aria-pressed="'+a.done+'">'+(a.done?'✓':'')+'</button><div class="activity-text"><h3>'+esc(a.title)+'</h3>'+(a.notes?'<p>'+esc(a.notes)+'</p>':'')+'<div class="activity-links">'+(p?link(driveUrl(p),'Directions ↗')+link(p.url,p.id==='kimchi'?'Menu ↗':'Website ↗'):'')+'</div></div><div class="activity-controls"><button class="mini-button" data-action="edit-act" data-id="'+esc(a.id)+'" title="Edit activity" aria-label="Edit '+esc(a.title)+'">✎</button><button class="mini-button" data-action="move-act" data-id="'+esc(a.id)+'" data-direction="-1" '+(i===0?'disabled':'')+' title="Move up" aria-label="Move up">↑</button><button class="mini-button" data-action="move-act" data-id="'+esc(a.id)+'" data-direction="1" '+(i===total-1?'disabled':'')+' title="Move down" aria-label="Move down">↓</button></div></div>';
+   return '<div class="activity '+(a.done?'done':'')+'"><div class="time">'+esc(a.time||'Anytime')+'</div><button class="tick '+(a.done?'checked':'')+'" data-action="toggle-act" data-id="'+esc(a.id)+'" aria-label="'+(a.done?'Mark incomplete':'Complete activity')+'" aria-pressed="'+a.done+'">'+(a.done?'✓':'')+'</button><div class="activity-text"><h3>'+esc(a.title)+'</h3>'+(a.notes?'<p>'+esc(a.notes)+'</p>':'')+'<div class="activity-pricing">'+costDetails(a)+'</div><div class="activity-links">'+(p?link(activityUrl(a,p,d.activities,i),a.mode==='walk'?'Walking directions ↗':a.mode==='drive'?'Driving directions ↗':'Location ↗')+link(p.url,p.id==='kimchi'?'Menu ↗':'Website ↗'):'')+'</div></div><div class="activity-controls"><button class="mini-button" data-action="edit-act" data-id="'+esc(a.id)+'" title="Edit activity" aria-label="Edit '+esc(a.title)+'">✎</button><button class="mini-button" data-action="move-act" data-id="'+esc(a.id)+'" data-direction="-1" '+(i===0?'disabled':'')+' title="Move up" aria-label="Move up">↑</button><button class="mini-button" data-action="move-act" data-id="'+esc(a.id)+'" data-direction="1" '+(i===total-1?'disabled':'')+' title="Move down" aria-label="Move down">↓</button></div></div>';
  }).join('');
  const mapPlaces=[...new Set(d.activities.map(a=>a.placeId))].filter(id=>getPlace(id));
  return '<div class="hero"><div><div class="eyebrow">23 — 30 JANUARY 2027 · IRELAND</div><h1>Irish winter<br>escape.</h1><p>Dublin city days, winding roads and a home base in Clonmel.</p></div><div class="countdown"><strong>'+(tripEnded?'✓':travelling?'✳︎':count)+'</strong><span>'+(tripEnded?'Trip complete':travelling?'Trip in progress':'days to go')+'</span></div></div>'+
- '<div class="trip-meta"><div class="meta"><span class="meta-icon">⌂</span><div><small>Home base</small><strong>Clonmel</strong></div></div><div class="meta"><span class="meta-icon">↗</span><div><small>Transport</small><strong>Rental car</strong></div></div><div class="meta"><span class="meta-icon">▤</span><div><small>Trip length</small><strong>8 days · 7 nights</strong></div></div></div>'+
- '<div class="section-head"><div><h2>Day by day</h2><p>Select a date to build your plan.</p></div><button class="secondary" data-tab="saved">♡ Saved places</button></div><div class="date-strip" aria-label="Trip dates">'+dateTabs+'</div>'+
+ '<div class="trip-meta"><div class="meta"><span class="meta-icon">⌂</span><div><small>Home base</small><strong>Clonmel</strong></div></div><div class="meta"><span class="meta-icon">↗</span><div><small>Transport</small><strong>Drive + walk</strong></div></div><div class="meta"><span class="meta-icon">▤</span><div><small>Trip length</small><strong>8 days · 7 nights</strong></div></div></div>'+
+ '<div class="section-head"><div><h2>Day by day</h2><p>Select a date to see walking routes and estimated costs for two.</p></div><button class="secondary" data-tab="saved">♡ Saved places</button></div><div class="date-strip" aria-label="Trip dates">'+dateTabs+'</div>'+
  '<div class="content-grid"><section class="panel"><div class="day-banner '+esc(d.image)+'"><div><span class="pill banner-pill">'+esc(fmtDate(d.date))+' · '+esc(d.status)+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(d.summary)+'</p></div><button class="icon-button" data-action="edit-day" title="Edit day" aria-label="Edit day">✎</button></div><div class="timeline-head"><h3>Schedule <span class="muted"> · '+done+'/'+total+' done</span></h3><button class="primary" data-action="add-act">+ Activity</button></div><div class="timeline">'+(rows||'<div class="empty">Nothing scheduled yet. Add an activity when you feel like it.</div>')+'</div></section>'+
- '<aside class="right-rail"><section class="panel panel-pad"><div class="card-heading"><h3>Day overview</h3>'+pill(d.status)+'</div><p>'+esc(d.location)+'</p>'+progress(done,total)+'<div class="quick-stat"><span class="muted">Completed activities</span><strong>'+done+' / '+total+'</strong></div>'+(mapPlaces.length?'<button class="route-link" data-action="day-map" style="width:100%">Show '+mapPlaces.length+' place'+(mapPlaces.length===1?'':'s')+' on map <span>↗</span></button>':'')+'</section>'+
+ '<aside class="right-rail"><section class="panel panel-pad"><div class="card-heading"><h3>Day overview</h3>'+pill(d.status)+'</div><p>'+esc(d.location)+'</p>'+progress(done,total)+'<div class="quick-stat"><span class="muted">Completed activities</span><strong>'+done+' / '+total+'</strong></div><div class="estimate-summary"><small>ESTIMATE FOR TWO</small><strong>'+money(est.base)+'</strong>'+(est.optional?'<p>+ '+money(est.optional)+' optional</p>':'')+(est.unknown?'<p>'+est.unknown+' prices not set</p>':'')+'<p>Flights and rental excluded. Fuel, tolls and meals are allowances; shopping extra.</p></div>'+(dayIndex()===0?'<div class="walking-summary"><strong>Original walking loop · 7.7 km</strong><small>About 1 h 31 min walking, plus time at each stop.</small><div class="activity-links">'+link(walkRoute(['park-dublin','gallery','forbidden','library','subcity']),'Morning walk ↗')+link(walkRoute(['subcity','kimchi','barracks','park-dublin']),'Afternoon walk ↗')+'</div></div>':'')+(mapPlaces.length?'<button class="route-link" data-action="day-map" style="width:100%">Show '+mapPlaces.length+' place'+(mapPlaces.length===1?'':'s')+' on map <span>↗</span></button>':'')+'</section>'+
  '<section class="panel panel-pad"><div class="card-heading"><h3>Day notes</h3><small id="notes-status">Autosaves</small></div><textarea class="notes" id="day-notes" maxlength="3000" aria-label="Day notes" placeholder="Add reminders or ideas...">'+esc(d.notes)+'</textarea></section>'+
- (dayIndex()===0?'<div class="notice"><strong>Double-check before leaving</strong>Times assume an early arrival. Kimchi Hophouse is selected, not reserved. Confirm Soldiers & Chiefs access and leave extra time for the airport.</div>':'<div class="notice"><strong>January flexibility</strong>Keep the road trips interchangeable. Check weather, opening hours and daylight on the day.</div>')+'</aside></div>';
+ (dayIndex()===0?'<div class="notice"><strong>Double-check before leaving</strong>Times assume an early arrival. Kimchi Hophouse is selected, not reserved. Confirm Soldiers & Chiefs access, parking tariffs and flight times.</div>':'<div class="notice"><strong>January flexibility</strong>Keep the road trips interchangeable. Check weather, opening hours and daylight on the day.</div>')+'</aside></div>';
 }
 function applyPlaceFilter(){return state.places.filter(p=>(placeFilter==='All'||p.category===placeFilter)&&[p.name,p.address,p.notes].join(' ').toLowerCase().includes(placeQuery.toLowerCase()))}
 function options(values,selected){return values.map(v=>'<option value="'+esc(v)+'" '+(v===selected?'selected':'')+'>'+esc(v)+'</option>').join('')}
@@ -108,7 +138,7 @@ function renderPlaces(){
 function placeCards(){return applyPlaceFilter().map(p=>{
  const planned=state.days.some(d=>d.activities.some(a=>a.placeId===p.id));
  const cl=p.category.toLowerCase().split(' ')[0];
- return '<article class="panel place-card"><div class="place-top"><div class="category-icon '+esc(cl)+'">'+iconCat(p.category)+'</div><span class="pill '+(planned?'planned':'idea')+'">'+(planned?'In itinerary':'Saved idea')+'</span></div><h3>'+esc(p.name)+'</h3><p class="place-address">'+esc(p.address||'Location not set')+'</p><p>'+esc(p.notes)+'</p>'+(p.estimate!==null?'<small>'+ (p.estimate===0?'Free / no planned fee':'Est. '+money(p.estimate)+' for two')+'</small>':'')+'<div class="place-bottom"><button class="secondary" data-action="plan-place" data-id="'+esc(p.id)+'">+ Add to day</button>'+link(driveUrl(p),'Directions ↗')+link(p.url,'Website ↗')+'<button data-action="edit-place" data-id="'+esc(p.id)+'">Edit</button></div></article>'
+ return '<article class="panel place-card"><div class="place-top"><div class="category-icon '+esc(cl)+'">'+iconCat(p.category)+'</div><span class="pill '+(planned?'planned':'idea')+'">'+(planned?'In itinerary':'Saved idea')+'</span></div><h3>'+esc(p.name)+'</h3><p class="place-address">'+esc(p.address||'Location not set')+'</p><p>'+esc(p.notes)+'</p>'+(p.estimate!==null?'<small>'+ (p.estimate===0?'Free / no planned fee':'Est. '+money(p.estimate)+' for two')+'</small>':'')+'<div class="place-bottom"><button class="secondary" data-action="plan-place" data-id="'+esc(p.id)+'">+ Add to day</button>'+link(mapUrl(p),'Location ↗')+link(p.url,'Website ↗')+'<button data-action="edit-place" data-id="'+esc(p.id)+'">Edit</button></div></article>'
  }).join('')||'<div class="empty">No places match your search.</div>';}
 function selectedMapPlaces(){
  const ids=mapFilter==='all'?null:new Set(state.days[Number(mapFilter)]?.activities.map(a=>a.placeId)||[]);
@@ -116,8 +146,8 @@ function selectedMapPlaces(){
 }
 function renderMap(){
  const ps=selectedMapPlaces();
- return header('Explore on the map','See your destinations and open directions in Google Maps.')+
- '<div class="toolbar"><div class="filter-group"><select id="map-filter" aria-label="Map day filter"><option value="all">All saved places</option>'+state.days.map((d,i)=>'<option value="'+i+'" '+(String(i)===mapFilter?'selected':'')+'>'+esc(fmtDate(d.date)+' · '+d.location)+'</option>').join('')+'</select><button class="secondary" data-action="fit-map">⌖ Fit all places</button></div><small>'+ps.length+' places</small></div><div class="map-layout"><section class="panel map-outer"><div id="map" class="map" aria-label="Interactive map"></div><div class="map-caption">Pins are approximate reference locations. Use individual navigation links for exact addresses. Street-map tiles require internet; the offline outline is made with Natural Earth. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</div></section><section class="panel map-list">'+(ps.map((p,i)=>'<div class="map-entry"><div class="category-icon">'+iconCat(p.category)+'</div><button data-action="focus-map" data-id="'+esc(p.id)+'"><h3>'+esc(p.name)+'</h3><small>'+esc(p.address||'No address')+'</small></button>'+link(driveUrl(p),'↗','icon-button')+'</div>').join('')||'<div class="empty">No locations for this day yet.</div>')+'</section></div>';
+ return header('Explore on the map','See your destinations. Use the itinerary’s walking and driving links for each leg.')+
+ '<div class="toolbar"><div class="filter-group"><select id="map-filter" aria-label="Map day filter"><option value="all">All saved places</option>'+state.days.map((d,i)=>'<option value="'+i+'" '+(String(i)===mapFilter?'selected':'')+'>'+esc(fmtDate(d.date)+' · '+d.location)+'</option>').join('')+'</select><button class="secondary" data-action="fit-map">⌖ Fit all places</button></div><small>'+ps.length+' places</small></div><div class="map-layout"><section class="panel map-outer"><div id="map" class="map" aria-label="Interactive map"></div><div class="map-caption">Pins are approximate reference locations. Use individual navigation links for exact addresses. Street-map tiles require internet; the offline outline is made with Natural Earth. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</div></section><section class="panel map-list">'+(ps.map((p,i)=>'<div class="map-entry"><div class="category-icon">'+iconCat(p.category)+'</div><button data-action="focus-map" data-id="'+esc(p.id)+'"><h3>'+esc(p.name)+'</h3><small>'+esc(p.address||'No address')+'</small></button>'+link(mapPlaceUrl(p),'↗','icon-button')+'</div>').join('')||'<div class="empty">No locations for this day yet.</div>')+'</section></div>';
 }
 function initMap(){
  if(!globalThis.L){$('#map').textContent='Map could not load. Use the directions links in the list.';return}
@@ -134,20 +164,20 @@ function initMap(){
  selectedMapPlaces().forEach(p=>{
    if(p.lat===null||p.lng===null)return;
    const mark=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'map-marker'+(p.category==='Food'?' place':''),html:esc(iconCat(p.category)),iconSize:[29,29],iconAnchor:[14,14]}),title:p.name,alt:p.name});
-   mark.bindPopup('<strong>'+esc(p.name)+'</strong><p>'+esc(p.address)+'</p>'+link(driveUrl(p),'Directions ↗')+' '+link(p.url,'Website ↗')).addTo(currentMap);markers[p.id]=mark;
+   mark.bindPopup('<strong>'+esc(p.name)+'</strong><p>'+esc(p.address)+'</p>'+link(mapPlaceUrl(p),'Directions / location ↗')+' '+link(p.url,'Website ↗')).addTo(currentMap);markers[p.id]=mark;
  });
  fitMap();
 }
 function fitMap(){if(!currentMap)return;const m=Object.values(markers);if(m.length===1){currentMap.setView(m[0].getLatLng(),14)}else if(m.length){currentMap.fitBounds(L.featureGroup(m).getBounds(),{padding:[35,35],maxZoom:14})}else currentMap.setView([52.8,-7.2],7)}
 function spentFor(c){return state.expenses.filter(e=>e.category===c).reduce((a,e)=>a+e.amount,0)}
 function renderBudget(){
- const total=Object.values(state.budget).reduce((a,v)=>a+v,0),actual=state.expenses.reduce((a,e)=>a+e.amount,0), left=total-actual;
+ const total=Object.values(state.budget).reduce((a,v)=>a+v,0),actual=state.expenses.reduce((a,e)=>a+e.amount,0), left=total-actual,forecast=plannedTotals(state.days.flatMap(d=>d.activities));
  const catRows=TRIP.expenses.map(c=>{const s=spentFor(c),b=state.budget[c];return '<div class="budget-line"><div class="row"><strong>'+esc(c)+'</strong><button data-action="edit-budget" data-cat="'+esc(c)+'">'+money(s)+' / '+money(b)+' ✎</button></div>'+progress(s,b)+'</div>'}).join('');
  const ex=state.expenses.filter(e=>expenseFilter==='All'||e.category===expenseFilter).slice().reverse();
  const exRows=ex.map(e=>'<div class="expense"><div class="left"><h3>'+esc(e.name)+'</h3><small>'+esc(e.date)+' · '+esc(e.category)+' · '+esc(e.payer)+'</small>'+(e.notes?'<p class="muted">'+esc(e.notes)+'</p>':'')+'</div><div class="right"><strong>'+money(e.amount)+'</strong><button class="icon-button" data-action="edit-expense" data-id="'+esc(e.id)+'" aria-label="Edit expense">✎</button></div></div>').join('');
- return header('Trip budget','Estimated spending for two, plus the real expenses you record.','<button class="primary" data-action="add-expense">+ Expense</button>')+
+ return header('Trip budget','Flights and rental are separate. Estimate costs for two and record actual spending.','<button class="primary" data-action="add-expense">+ Expense</button>')+
  '<div class="summary-grid"><div class="panel summary-card"><small>Planned</small><strong>'+money(total)+'</strong><p>Editable category totals</p></div><div class="panel summary-card"><small>Actual spent</small><strong>'+money(actual)+'</strong><p>'+state.expenses.length+' expense'+(state.expenses.length===1?'':'s')+'</p></div><div class="panel summary-card accent"><small>'+ (left<0?'Over budget':'Remaining')+'</small><strong>'+money(Math.abs(left))+'</strong><p>Against planned total</p></div></div>'+
- '<div class="budget-grid"><section class="panel panel-pad"><div class="card-heading"><h3>Planned by category</h3><small>Tap amount to edit</small></div>'+catRows+'<div class="notice" style="margin-top:15px">The €300 starting budget is for two people, excluding prepaid flights, rental cost and accommodation. Transport includes fuel, tolls and parking. Other is the emergency buffer. All amounts are editable estimates.</div></section><section class="panel panel-pad"><div class="card-heading"><h3>Expense log</h3><select id="expense-filter" aria-label="Filter expenses">'+options(['All',...TRIP.expenses],expenseFilter)+'</select></div>'+(exRows||'<div class="empty">No expenses logged yet.<br>Add an expense to start tracking.</div>')+'</section></div>';
+ '<section class="panel panel-pad forecast"><div class="card-heading"><h3>Itinerary cost forecast</h3><small>For two</small></div><div class="forecast-grid"><div><small>Core plan</small><strong>'+money(forecast.base)+'</strong></div><div><small>Optional extras</small><strong>+ '+money(forecast.optional)+'</strong></div><div><small>'+(total-forecast.base>=0?'Headroom before extras':'Core plan over budget')+'</small><strong>'+money(Math.abs(total-forecast.base))+'</strong></div></div><p>Core plan + all optional items: '+money(forecast.base+forecast.optional)+'. Estimates only; not deducted from actual spending. Meals, fuel and tolls are allowances, flights and rental are excluded, purchases are extra.'+(forecast.unknown?' '+forecast.unknown+' prices are not set.':'')+'</p></section><div class="budget-grid"><section class="panel panel-pad"><div class="card-heading"><h3>Planned by category</h3><small>Tap amount to edit</small></div>'+catRows+'<div class="notice" style="margin-top:15px">The €300 starting budget is for two people, excluding prepaid flights, rental cost and accommodation. Transport includes fuel, tolls and parking. Other is the emergency buffer. All amounts are editable estimates.</div></section><section class="panel panel-pad"><div class="card-heading"><h3>Expense log</h3><select id="expense-filter" aria-label="Filter expenses">'+options(['All',...TRIP.expenses],expenseFilter)+'</select></div>'+(exRows||'<div class="empty">No expenses logged yet.<br>Add an expense to start tracking.</div>')+'</section></div>';
 }
 function renderChecklist(){
  const done=state.checks.filter(c=>c.done).length,total=state.checks.length;
@@ -183,9 +213,9 @@ function editDay(){
 }
 function editActivity(id,seedPlace=''){
  const from=dayIndex(),d=state.days[from],a=d.activities.find(x=>x.id===id),p=getPlace(seedPlace);
- const init=a||{time:'',title:p?p.name:'',placeId:seedPlace,notes:'',done:false};
- openEditor(a?'Edit activity':'Add activity',selectField('day','Day',selectDayOptions(from))+field('title','Activity',init.title,'text','required maxlength="180"')+field('time','Time (leave blank for anytime)',init.time,'time')+selectField('place','Saved place',placeOptions(init.placeId))+textarea('notes','Notes',init.notes),fd=>{
- const item={id:a?.id||uid(),time:fd.time,title:fd.title.trim(),placeId:fd.place,notes:fd.notes,done:init.done};
+ const init=a||{time:'',title:p?p.name:'',placeId:seedPlace,notes:'',done:false,cost:p?.estimate??null,mode:'walk',optional:false};
+ openEditor(a?'Edit activity':'Add activity',selectField('day','Day',selectDayOptions(from))+field('title','Activity',init.title,'text','required maxlength="180"')+field('time','Time (leave blank for anytime)',init.time,'time')+selectField('place','Saved place',placeOptions(init.placeId))+field('cost','Estimated total for two (€)',init.cost??'','number','min="0" max="1000000" step="0.01" placeholder="Unknown"')+selectField('mode','Travel to this stop',['walk','drive','none'].map(m=>'<option value="'+m+'" '+(m===init.mode?'selected':'')+'>'+modeLabel(m)+'</option>').join(''))+selectField('optional','Include in base estimate', '<option value="no" '+(!init.optional?'selected':'')+'>Yes — regular plan</option><option value="yes" '+(init.optional?'selected':'')+'>No — optional</option>')+textarea('notes','Notes',init.notes),fd=>{
+ const item={id:a?.id||uid(),time:fd.time,title:fd.title.trim(),placeId:fd.place,notes:fd.notes,done:init.done,cost:fd.cost===''?null:Number(fd.cost),mode:fd.mode,optional:fd.optional==='yes'};
  const target=Number(fd.day);if(a&&target===from){d.activities[d.activities.indexOf(a)]=item}else{if(a)d.activities=d.activities.filter(x=>x.id!==a.id);state.days[target].activities.push(item)}
  state.selectedDay=target;
  if(tab==='saved'){tab='itinerary';history.replaceState(null,'','#itinerary')}
