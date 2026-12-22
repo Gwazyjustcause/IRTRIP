@@ -41,7 +41,7 @@ const TRIP = {
       "Planned",
       "Art, manga, Korean lunch and military history; then drive to Clonmel.",
       "dublin",
-      "Check out, try free Sunday street parking on Merrion Square East/North (verify signs and availability), and walk around Dublin. Jervis Shopping Centre is a €15 backup. Suggested loop from Merrion East is about 8.7 km / 1 h 44 min walking, excluding stops. Leave for Clonmel at the end of the day."
+      "Check out and park at Jervis Shopping Centre (€15 daily maximum for one car, Sunday 09:30–20:00). Leave the car there all day. Explore the city on foot, then walk back to the same car park before leaving for Clonmel. Suggested walking loop is about 7.7 km / 1 h 33 min, excluding stops."
     ],
     [
       "2027-01-25",
@@ -335,9 +335,9 @@ const TRIP = {
       "Jervis Shopping Centre Car Park",
       "Travel",
       "125 Abbey Street Upper, Dublin 1, D01 W3X5, Ireland",
-      53.3486,
-      -6.2663,
-      "Backup if free on-street spaces are unavailable. Published daily maximum €15 (standard hourly €3.30); Sunday 09:30–20:00. Check signs and January prices.",
+      53.347812,
+      -6.265159,
+      "Selected Sunday parking. Published €15 daily maximum (standard hourly €3.30); Sunday 09:30–20:00. Use the shopping centre's own car park, check signs and January prices. Park once, then walk.",
       "https://jervis.ie/visit/",
       15
     ],
@@ -403,7 +403,7 @@ const TRIP = {
       "Around 47 Merrion Square East, Dublin 2, Ireland",
       53.33852,
       -6.2471,
-      "Marked on-street bays on parts of Merrion Square East and North are listed as Monday–Saturday pay-and-display, so Sunday parking can be free. Confirm the sign for the exact space (no other restrictions); no guaranteed spaces. Jervis €15 is the backup.",
+      "Free-street-parking alternative only, not part of the selected Sunday plan. Some marked bays on Merrion Square East/North are listed as weekday or Monday–Saturday pay-and-display; check exact signs.",
       "https://www.dublincity.ie/residential/parking-dublin-city-centre/pay-and-display-parking",
       0
     ]
@@ -443,21 +443,21 @@ const TRIP = {
     ],
     [
       [
-        "10:15",
+        "10:00",
         "Check out / pack the car",
         "",
-        "Leave luggage securely at the accommodation if possible; keep valuables with you. Exact time depends on where you're staying.",
+        "Check out and leave in time to park around 10:30. Exact timing depends on where you're staying; keep valuables with you.",
         0,
         "none",
         "checkout1",
         false
       ],
       [
-        "10:40",
-        "Try free parking at Merrion Square",
-        "park-merrion",
-        "Try marked bays on Merrion Square East or North. Listed as free on Sundays; confirm the sign at your specific space, time limits and availability. If full or restricted, Jervis Shopping Centre (€15/day; Sunday 09:30–20:00) is the backup.",
-        0,
+        "10:30",
+        "Park at Jervis Shopping Centre",
+        "park-dublin",
+        "Selected parking for the whole day: €15 published daily maximum, Sunday 09:30–20:00. Use the shopping centre's own car park at 125 Abbey Street Upper, not the similarly named APCOA listing. Check January tariff and signs.",
+        15,
         "drive",
         "park0",
         false
@@ -466,7 +466,7 @@ const TRIP = {
         "11:00",
         "National Gallery of Ireland",
         "gallery",
-        "Free permanent collection; Sunday 11:00–17:30. About 8 min on foot from Merrion Square East.",
+        "Free permanent collection; Sunday 11:00–17:30. About 18 minutes on foot from Jervis.",
         0,
         "walk",
         "a0-1",
@@ -524,9 +524,9 @@ const TRIP = {
       ],
       [
         "16:00",
-        "Walk back to Merrion Square",
-        "park-merrion",
-        "About 40 min on foot. Return to the exact space used; if you parked at Jervis instead, change the destination.",
+        "Walk back to Jervis",
+        "park-dublin",
+        "About 18–19 minutes on foot from Collins Barracks. Collect the car; parking already counted.",
         0,
         "walk",
         "return0",
@@ -534,9 +534,9 @@ const TRIP = {
       ],
       [
         "",
-        "Hobby Airsoft — only if leaving early",
+        "Hobby Airsoft — only if time permits",
         "hobby",
-        "OPTIONAL: closes 17:00 on Sunday; not realistic after the full city loop. Visit only if cutting the city day short enough to arrive before closing. Free browsing; purchases extra.",
+        "Optional drive after collecting the car. Sunday closing is 17:00, so skip unless you can arrive comfortably before closing. Free browsing; purchases extra.",
         0,
         "drive",
         "a0-7",
@@ -1418,6 +1418,141 @@ const TRIP = {
       "Published daytime daily maximum €15 (standard hourly €3.30); Saturday 07:00–21:00. Check signs and January prices. Park once, then walk.",
       "https://jervis.ie/visit/",
       15
+    ]
+  ],
+  "v3Day": [
+    "2027-01-24",
+    "Dublin adventures",
+    "Dublin",
+    "Planned",
+    "Art, manga, Korean lunch and military history; then drive to Clonmel.",
+    "dublin",
+    "Check out, try free Sunday street parking on Merrion Square East/North (verify signs and availability), and walk around Dublin. Jervis Shopping Centre is a €15 backup. Suggested loop from Merrion East is about 8.7 km / 1 h 44 min walking, excluding stops. Leave for Clonmel at the end of the day."
+  ],
+  "v3Schedule": [
+    [
+      "10:15",
+      "Check out / pack the car",
+      "",
+      "Leave luggage securely at the accommodation if possible; keep valuables with you. Exact time depends on where you're staying.",
+      0,
+      "none",
+      "checkout1",
+      false
+    ],
+    [
+      "10:40",
+      "Try free parking at Merrion Square",
+      "park-merrion",
+      "Try marked bays on Merrion Square East or North. Listed as free on Sundays; confirm the sign at your specific space, time limits and availability. If full or restricted, Jervis Shopping Centre (€15/day; Sunday 09:30–20:00) is the backup.",
+      0,
+      "drive",
+      "park0",
+      false
+    ],
+    [
+      "11:00",
+      "National Gallery of Ireland",
+      "gallery",
+      "Free permanent collection; Sunday 11:00–17:30. About 8 min on foot from Merrion Square East.",
+      0,
+      "walk",
+      "a0-1",
+      false
+    ],
+    [
+      "12:20",
+      "Forbidden Planet",
+      "forbidden",
+      "Free browsing; manga & comic purchases extra. About 13 min on foot. Sunday 11:00–18:00.",
+      0,
+      "walk",
+      "a0-2",
+      false
+    ],
+    [
+      "12:45",
+      "The Library Project",
+      "library",
+      "Art books or an exhibition if open; normal Sunday hours 12:00–18:00. Seasonal exhibition/closure notices conflict; check before visiting. About 2 min on foot.",
+      0,
+      "walk",
+      "a0-3",
+      false
+    ],
+    [
+      "13:10",
+      "Sub-City Comics",
+      "subcity",
+      "Free browsing; purchases extra. About 6 min on foot. Verify Sunday hours.",
+      0,
+      "walk",
+      "a0-4",
+      false
+    ],
+    [
+      "13:40",
+      "Lunch at Kimchi Hophouse",
+      "kimchi",
+      "Allow €35–45 for two. Sunday restaurant opens at noon, about 9 min on foot. Table not booked.",
+      40,
+      "walk",
+      "a0-5",
+      false
+    ],
+    [
+      "15:10",
+      "Collins Barracks",
+      "barracks",
+      "Free entry; Sunday 13:00–17:00. Confirm Soldiers & Chiefs access. About 26 min walk from lunch.",
+      0,
+      "walk",
+      "a0-6",
+      false
+    ],
+    [
+      "16:00",
+      "Walk back to Merrion Square",
+      "park-merrion",
+      "About 40 min on foot. Return to the exact space used; if you parked at Jervis instead, change the destination.",
+      0,
+      "walk",
+      "return0",
+      false
+    ],
+    [
+      "",
+      "Hobby Airsoft — only if leaving early",
+      "hobby",
+      "OPTIONAL: closes 17:00 on Sunday; not realistic after the full city loop. Visit only if cutting the city day short enough to arrive before closing. Free browsing; purchases extra.",
+      0,
+      "drive",
+      "a0-7",
+      true
+    ],
+    [
+      "17:00",
+      "Drive to Clonmel",
+      "clonmel",
+      "Approximate fuel/toll allowance for the drive to Clonmel plus local driving; Saturday airport transfer counted separately. Plan on about 2–2.5 hours, plus any stops/traffic.",
+      27,
+      "drive",
+      "a0-8",
+      false
+    ]
+  ],
+  "v3PlaceValues": [
+    [
+      "park-dublin",
+      "Backup if free on-street spaces are unavailable. Published daily maximum €15 (standard hourly €3.30); Sunday 09:30–20:00. Check signs and January prices.",
+      "https://jervis.ie/visit/",
+      15
+    ],
+    [
+      "park-merrion",
+      "Marked on-street bays on parts of Merrion Square East and North are listed as Monday–Saturday pay-and-display, so Sunday parking can be free. Confirm the sign for the exact space (no other restrictions); no guaranteed spaces. Jervis €15 is the backup.",
+      "https://www.dublincity.ie/residential/parking-dublin-city-centre/pay-and-display-parking",
+      0
     ]
   ]
 };
