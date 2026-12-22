@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153d32">
+<meta name="description" content="A personal planner for an eight-day Ireland trip.">
+<title>IRTRIP — Ireland, January 2027</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+<script defer src="assets/leaflet.js"></script>
+<script defer src="data.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="#itinerary" aria-label="Ireland 2027 home"><span class="logo">✳</span><span>IR<span class="brand-accent">TRIP.</span><small>IRELAND · 2027</small></span></a>
+  <div class="trip-mini"><span class="eyebrow">THE WINTER EDITION</span><strong>23 — 30 Jan</strong><span>8 days · 2 travellers</span></div>
+  <nav class="navigation" aria-label="Main navigation">
+    <button data-tab="itinerary"><span>▤</span> Itinerary</button>
+    <button data-tab="map"><span>⌖</span> Map</button>
+    <button data-tab="saved"><span>♡</span> Saved places</button>
+    <button data-tab="budget"><span>€</span> Budget</button>
+    <button data-tab="checklist"><span>☑</span> Checklist</button>
+  </nav>
+  <div class="side-bottom"><button class="subtle" data-tab="settings">⚙ &nbsp; Trip settings</button><div class="local-status"><i></i> Saved on this device</div></div>
+</aside>
+<main id="main">
+  <header class="topbar"><a class="mobile-brand" href="#itinerary"><span class="logo">✳</span> IRTRIP.</a><span id="breadcrumb">Your trip / Itinerary</span><button class="quiet" data-action="export" title="Export backup">↓ <span>Backup</span></button></header>
+  <section id="view" aria-live="polite"></section>
+  <footer><span>IRTRIP. · A little adventure in Ireland.</span><button data-tab="settings" class="link-button">Settings & photo credits</button></footer>
+</main>
+</div>
+<nav class="mobile-nav" aria-label="Mobile navigation">
+  <button data-tab="itinerary"><span>▤</span>Plan</button><button data-tab="map"><span>⌖</span>Map</button><button data-tab="saved"><span>♡</span>Places</button><button data-tab="budget"><span>€</span>Budget</button><button data-tab="checklist"><span>☑</span>Checklist</button>
+</nav>
+<dialog id="dialog" aria-labelledby="dialog-title">
+<form id="editor">
+  <div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" class="icon-button" data-action="close" aria-label="Close dialog">×</button></div>
+  <div id="fields" class="fields"></div>
+  <div id="dialog-extra"></div>
+  <div class="dialog-actions"><button type="button" class="secondary" data-action="close">Cancel</button><button type="submit" class="primary" id="save-button">Save</button></div>
+</form>
+</dialog>
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>This planner needs JavaScript to edit plans and save your changes.</noscript>
+</body>
+</html>
