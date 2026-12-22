@@ -15,8 +15,10 @@ Open index.html, or serve this folder with a static HTTP server. For GitHub Page
 ## Credits
 
 Photo sources:
-- [Copper Coast UNESCO Global Geopark 22.jpg](https://commons.wikimedia.org/wiki/File:Copper_Coast_UNESCO_Global_Geopark_22.jpg), Pocyun photograph, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [Copper Coast UNESCO Global Geopark 14.jpg](https://commons.wikimedia.org/wiki/File:Copper_Coast_UNESCO_Global_Geopark_14.jpg), Pocyun photograph, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - [Ha' Penny Bridge over the river Lilley.jpg](https://commons.wikimedia.org/wiki/File:Ha%27_Penny_Bridge_over_the_river_Lilley.jpg), Curtiscmb, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - [Kilkenny Castle from river.jpg](https://commons.wikimedia.org/wiki/File:Kilkenny_Castle_from_river.jpg), Stevage, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/).
 
 Images resized and converted to WebP, with layout crops via CSS; the image adaptations retain their respective licenses. Leaflet 1.9.4 is vendored under its BSD 2-Clause license (assets/leaflet-LICENSE.txt). Map tiles © OpenStreetMap contributors.
+
+Offline geographic outline: Natural Earth 1:50m Admin 0 Countries (public domain), simplified to the trip region.
