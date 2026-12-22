@@ -51,5 +51,5 @@ const TRIP = {
     ['Packing','Waterproof jacket'],['Packing','Warm layers and gloves'],['Packing','Comfortable waterproof shoes'],['Packing','UK/Ireland Type G plug adaptor'],['Packing','Phone charger and power bank'],['Packing','Camera and spare batteries'],['Packing','Medication and toiletries'],
     ['Before leaving','Download offline maps'],['Before leaving','Check flight times and rental pickup/return'],['Before leaving','Confirm museum exhibition and shop hours'],['Before leaving','Check weather before coastal/mountain outings'],['Before leaving','Export latest itinerary backup']
   ],
-  budget:[['Transport',100],['Food',180],['Activities',60],['Shopping',100],['Accommodation',0],['Other',40]]
+  budget:[['Transport',140],['Food',100],['Activities',25],['Shopping',15],['Accommodation',0],['Other',20]]
 };
