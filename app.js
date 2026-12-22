@@ -11,10 +11,10 @@ const fmtDate=d=>asDate(d).toLocaleDateString('en-IE',{day:'numeric',month:'shor
 const dayNum=d=>Number(d.slice(-2));
 const shortDay=d=>asDate(d).toLocaleDateString('en-IE',{weekday:'short',timeZone:'UTC'});
 const iconCat=c=>({'Art & culture':'✳︎','History':'▥','Shopping':'◇','Food':'♨︎','Nature':'✺','Travel':'↗','Family':'♡','Other':'·'}[c]||'·');
-const blankState=(revision=3)=>({
+const blankState=(revision=4)=>({
  version:1, planRevision:revision,
- days:TRIP.days.map((day,i)=>{const d=revision===2&&i<2?TRIP.v2Days[i]:day,schedule=revision===2&&i<2?TRIP.v2Schedules[i]:TRIP.schedules[i];return {date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:schedule.map((a,j)=>({id:a[6]||'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false,cost:a[4],mode:a[5],optional:Boolean(a[7])}))}}),
- places:TRIP.places.filter(p=>revision!==2||p[0]!=='park-merrion').map(p=>{const old=revision===2?TRIP.v2PlaceValues.find(x=>x[0]===p[0]):null;return {id:p[0],name:p[1],category:p[2],address:p[3],lat:p[4],lng:p[5],notes:old?old[1]:p[6],url:old?old[2]:p[7],estimate:old?old[3]:p[8]}}),
+ days:TRIP.days.map((day,i)=>{const d=revision===2&&i<2?TRIP.v2Days[i]:revision===3&&i===1?TRIP.v3Day:day,schedule=revision===2&&i<2?TRIP.v2Schedules[i]:revision===3&&i===1?TRIP.v3Schedule:TRIP.schedules[i];return {date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:schedule.map((a,j)=>({id:a[6]||'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false,cost:a[4],mode:a[5],optional:Boolean(a[7])}))}}),
+ places:TRIP.places.filter(p=>revision!==2||p[0]!=='park-merrion').map(p=>{const old=revision===2?TRIP.v2PlaceValues.find(x=>x[0]===p[0]):revision===3?TRIP.v3PlaceValues.find(x=>x[0]===p[0]):null;return {id:p[0],name:p[1],category:p[2],address:p[3],lat:p[4],lng:p[5],notes:old?old[1]:p[6],url:old?old[2]:p[7],estimate:old?old[3]:p[8]}}),
  checks:TRIP.checklist.map((c,i)=>({id:'c'+i,group:c[0],text:c[1],done:false})),
  budget:Object.fromEntries(TRIP.budget),
  expenses:[], selectedDay:0
@@ -42,10 +42,11 @@ function validate(raw){
  const checks=list(raw.checks,500).map(c=>({id:unique(c.id),group:str(c.group,100),text:str(c.text,300),done:Boolean(c.done)}));
  const budget=Object.fromEntries(TRIP.expenses.map(c=>[c,num(raw.budget[c])]));
  const expenses=list(raw.expenses,1000).map(e=>({id:unique(e.id),name:str(e.name,180),category:opt(e.category,TRIP.expenses),amount:num(e.amount),date:str(e.date,10),payer:opt(e.payer,TRIP.people),notes:str(e.notes,1000)}));
- return upgradePlan({version:1,planRevision:raw.planRevision===3?3:raw.planRevision===2?2:1,days,places,checks,budget,expenses,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))});
+ return upgradePlan({version:1,planRevision:raw.planRevision===4?4:raw.planRevision===3?3:raw.planRevision===2?2:1,days,places,checks,budget,expenses,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))});
 }
 function upgradePlan(s){
- if(s.planRevision===3)return s;
+ if(s.planRevision===4)return s;
+ if(s.planRevision===3)return upgradeJervis(s);
  if(s.planRevision===1){
  const fresh=blankState(2);
  for(const p of fresh.places){
@@ -68,10 +69,10 @@ function upgradePlan(s){
  });
  s.planRevision=2;
  }
- return upgradeSunday(s);
+ return upgradeJervis(upgradeSunday(s));
 }
 function upgradeSunday(s){
- const old=blankState(2),fresh=blankState(),oActs=old.days.slice(0,2).flatMap(d=>d.activities);
+ const old=blankState(2),fresh=blankState(3),oActs=old.days.slice(0,2).flatMap(d=>d.activities);
  const sameFields=(a,b)=>a&&b&&['time','title','placeId','notes','cost','mode','optional'].every(k=>a[k]===b[k]);
  const oldById=new Map(oActs.map(a=>[a.id,a]));
  const existingById=new Map(s.days.slice(0,2).flatMap(d=>d.activities).map(a=>[a.id,a]));
@@ -115,6 +116,44 @@ function upgradeSunday(s){
  });
  s.days[0]=next[0];s.days[1]=next[1];s.planRevision=3;
  return s;
+}
+function upgradeJervis(s){
+ const prior=blankState(3),fresh=blankState(),day=s.days[1],before=prior.days[1],after=fresh.days[1];
+ const parking=fresh.places.find(p=>p.id==='park-dublin');
+ const ids=new Set([...s.places,...s.days.flatMap(d=>d.activities),...s.checks,...s.expenses].map(x=>x.id));
+ if(!s.places.some(p=>p.id===parking.id)&&!ids.has(parking.id)){s.places.push(parking);ids.add(parking.id)}
+ for(const p of fresh.places){
+   const existing=s.places.find(x=>x.id===p.id),old=TRIP.v3PlaceValues.find(x=>x[0]===p.id);
+   if(existing&&old){if(existing.notes===old[1])existing.notes=p.notes;if(existing.url===old[2])existing.url=p.url;if(existing.estimate===old[3])existing.estimate=p.estimate;
+     if(p.id==='park-dublin'&&existing.lat===53.3486&&existing.lng===-6.2663){existing.lat=p.lat;existing.lng=p.lng}
+   }
+ }
+ const fields=['time','title','placeId','notes','cost','mode','optional'];
+ const parkingAvailable=s.places.some(p=>p.id==='park-dublin');
+ if(parkingAvailable){
+   for(const def of after.activities){
+     const old=before.activities.find(a=>a.id===def.id),existing=day.activities.find(a=>a.id===def.id);
+     if(!old)continue;
+     if(!existing){
+       if(['park0','return0'].includes(def.id)&&!ids.has(def.id)){
+         const index=after.activities.indexOf(def),nextIds=new Set(after.activities.slice(index+1).map(a=>a.id)),at=day.activities.findIndex(a=>nextIds.has(a.id));
+         day.activities.splice(at===-1?day.activities.length:at,0,{...def});ids.add(def.id);
+       }
+       continue;
+     }
+     if(['park0','return0'].includes(def.id)){
+       const customNote=existing.notes!==old.notes?existing.notes:'';
+       if(existing.time===old.time)existing.time=def.time;
+       existing.title=def.title;existing.placeId=def.placeId;existing.cost=def.cost;existing.mode=def.mode;existing.optional=def.optional;
+       existing.notes=(def.notes+(customNote?'\nPrevious personal note: '+customNote:'')).slice(0,3000);
+     }else{
+       for(const k of fields)if(existing[k]===old[k]&&old[k]!==def[k])existing[k]=def[k];
+     }
+   }
+   if(day.notes===before.notes)day.notes=after.notes;
+   else if(!day.notes.includes('Selected Sunday parking: Jervis Shopping Centre'))day.notes=('Selected Sunday parking: Jervis Shopping Centre (€15/day).\n'+day.notes).slice(0,3000);
+ }
+ s.planRevision=4;return s;
 }
 let state;
 try{const saved=localStorage.getItem(KEY);state=saved?validate(JSON.parse(saved)):blankState()}catch(e){state=blankState();localOkay=false;startupNotice='Saved data could not be loaded. Export or import a backup before making changes.'}
@@ -174,9 +213,9 @@ function renderItinerary(){
  '<div class="trip-meta"><div class="meta"><span class="meta-icon">⌂</span><div><small>Home base</small><strong>Clonmel</strong></div></div><div class="meta"><span class="meta-icon">↗</span><div><small>Transport</small><strong>Drive + walk</strong></div></div><div class="meta"><span class="meta-icon">▤</span><div><small>Trip length</small><strong>8 days · 7 nights</strong></div></div></div>'+
  '<div class="section-head"><div><h2>Day by day</h2><p>Select a date to see walking routes and estimated costs for two.</p></div><button class="secondary" data-tab="saved">♡ Saved places</button></div><div class="date-strip" aria-label="Trip dates">'+dateTabs+'</div>'+
  '<div class="content-grid"><section class="panel"><div class="day-banner '+esc(d.image)+'"><div><span class="pill banner-pill">'+esc(fmtDate(d.date))+' · '+esc(d.status)+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(d.summary)+'</p></div><button class="icon-button" data-action="edit-day" title="Edit day" aria-label="Edit day">✎</button></div><div class="timeline-head"><h3>Schedule <span class="muted"> · '+done+'/'+total+' done</span></h3><button class="primary" data-action="add-act">+ Activity</button></div><div class="timeline">'+(rows||'<div class="empty">Nothing scheduled yet. Add an activity when you feel like it.</div>')+'</div></section>'+
- '<aside class="right-rail"><section class="panel panel-pad"><div class="card-heading"><h3>Day overview</h3>'+pill(d.status)+'</div><p>'+esc(d.location)+'</p>'+progress(done,total)+'<div class="quick-stat"><span class="muted">Completed activities</span><strong>'+done+' / '+total+'</strong></div><div class="estimate-summary"><small>ESTIMATE FOR TWO</small><strong>'+money(est.base)+'</strong>'+(est.optional?'<p>+ '+money(est.optional)+' optional</p>':'')+(est.unknown?'<p>'+est.unknown+' prices not set</p>':'')+'<p>Flights and rental excluded. Fuel, tolls and meals are allowances; shopping extra. Any missing prices are excluded until entered.</p></div>'+(dayIndex()===1?'<div class="walking-summary"><strong>Suggested Merrion Square loop · 8.7 km</strong><small>About 1 h 44 min walking, plus time at each stop. If parking elsewhere, adapt the route.</small><div class="activity-links">'+link(walkRoute(['park-merrion','gallery','forbidden','library','subcity']),'Morning walk ↗')+link(walkRoute(['subcity','kimchi','barracks','park-merrion']),'Afternoon walk ↗')+'</div></div>':'')+(mapPlaces.length?'<button class="route-link" data-action="day-map" style="width:100%">Show '+mapPlaces.length+' place'+(mapPlaces.length===1?'':'s')+' on map <span>↗</span></button>':'')+'</section>'+
+ '<aside class="right-rail"><section class="panel panel-pad"><div class="card-heading"><h3>Day overview</h3>'+pill(d.status)+'</div><p>'+esc(d.location)+'</p>'+progress(done,total)+'<div class="quick-stat"><span class="muted">Completed activities</span><strong>'+done+' / '+total+'</strong></div><div class="estimate-summary"><small>ESTIMATE FOR TWO</small><strong>'+money(est.base)+'</strong>'+(est.optional?'<p>+ '+money(est.optional)+' optional</p>':'')+(est.unknown?'<p>'+est.unknown+' prices not set</p>':'')+'<p>Flights and rental excluded. Fuel, tolls and meals are allowances; shopping extra. Any missing prices are excluded until entered.</p></div>'+(dayIndex()===1?'<div class="walking-summary"><strong>Jervis walking loop · 7.7 km</strong><small>About 1 h 33 min walking, plus time at each stop. Return to the same car park.</small><div class="activity-links">'+link(walkRoute(['park-dublin','gallery','forbidden','library','subcity']),'Morning walk ↗')+link(walkRoute(['subcity','kimchi','barracks','park-dublin']),'Afternoon walk ↗')+'</div></div>':'')+(mapPlaces.length?'<button class="route-link" data-action="day-map" style="width:100%">Show '+mapPlaces.length+' place'+(mapPlaces.length===1?'':'s')+' on map <span>↗</span></button>':'')+'</section>'+
  '<section class="panel panel-pad"><div class="card-heading"><h3>Day notes</h3><small id="notes-status">Autosaves</small></div><textarea class="notes" id="day-notes" maxlength="3000" aria-label="Day notes" placeholder="Add reminders or ideas...">'+esc(d.notes)+'</textarea></section>'+
- (dayIndex()===0?'<div class="notice"><strong>Saturday night arrival</strong>Confirm flight and accommodation details, including overnight parking. The hotel price is not yet included; enter it when known.</div>':dayIndex()===1?'<div class="notice"><strong>Sunday opening hours</strong>National Gallery opens at 11:00, Collins Barracks at 13:00. Check for seasonal closures, the exact parking signs and the Library Project exhibition. Kimchi is selected, not reserved.</div>':'<div class="notice"><strong>January flexibility</strong>Keep the road trips interchangeable. Check weather, opening hours and daylight on the day.</div>')+'</aside></div>';
+ (dayIndex()===0?'<div class="notice"><strong>Saturday night arrival</strong>Confirm flight and accommodation details, including overnight parking. The hotel price is not yet included; enter it when known.</div>':dayIndex()===1?'<div class="notice"><strong>Sunday opening hours</strong>National Gallery opens at 11:00, Collins Barracks at 13:00. Check seasonal closures and the Library Project exhibition. Jervis car park closes at 20:00. Kimchi is selected, not reserved.</div>':'<div class="notice"><strong>January flexibility</strong>Keep the road trips interchangeable. Check weather, opening hours and daylight on the day.</div>')+'</aside></div>';
 }
 function applyPlaceFilter(){return state.places.filter(p=>(placeFilter==='All'||p.category===placeFilter)&&[p.name,p.address,p.notes].join(' ').toLowerCase().includes(placeQuery.toLowerCase()))}
 function options(values,selected){return values.map(v=>'<option value="'+esc(v)+'" '+(v===selected?'selected':'')+'>'+esc(v)+'</option>').join('')}
@@ -226,7 +265,7 @@ function renderBudget(){
  const exRows=ex.map(e=>'<div class="expense"><div class="left"><h3>'+esc(e.name)+'</h3><small>'+esc(e.date)+' · '+esc(e.category)+' · '+esc(e.payer)+'</small>'+(e.notes?'<p class="muted">'+esc(e.notes)+'</p>':'')+'</div><div class="right"><strong>'+money(e.amount)+'</strong><button class="icon-button" data-action="edit-expense" data-id="'+esc(e.id)+'" aria-label="Edit expense">✎</button></div></div>').join('');
  return header('Trip budget','Flights and rental are separate. Estimate costs for two and record actual spending.','<button class="primary" data-action="add-expense">+ Expense</button>')+
  '<div class="summary-grid"><div class="panel summary-card"><small>Planned</small><strong>'+money(total)+'</strong><p>Editable category totals</p></div><div class="panel summary-card"><small>Actual spent</small><strong>'+money(actual)+'</strong><p>'+state.expenses.length+' expense'+(state.expenses.length===1?'':'s')+'</p></div><div class="panel summary-card accent"><small>'+ (left<0?'Over budget':'Remaining')+'</small><strong>'+money(Math.abs(left))+'</strong><p>Against planned total</p></div></div>'+
- '<section class="panel panel-pad forecast"><div class="card-heading"><h3>Itinerary cost forecast</h3><small>For two</small></div><div class="forecast-grid"><div><small>Core plan</small><strong>'+money(forecast.base)+'</strong></div><div><small>Optional extras</small><strong>+ '+money(forecast.optional)+'</strong></div><div><small>'+(total-forecast.base>=0?'Headroom before extras':'Core plan over budget')+'</small><strong>'+money(Math.abs(total-forecast.base))+'</strong></div></div><p>Core plan + all optional items: '+money(forecast.base+forecast.optional)+'. Estimates only; not deducted from actual spending. Meals, fuel and tolls are allowances, flights and rental are excluded, purchases are extra. Dublin accommodation and alternate paid parking are not included until entered.'+(forecast.unknown?' '+forecast.unknown+' prices are not set.':'')+'</p></section><div class="budget-grid"><section class="panel panel-pad"><div class="card-heading"><h3>Planned by category</h3><small>Tap amount to edit</small></div>'+catRows+'<div class="notice" style="margin-top:15px">The €300 starting budget is for two people, excluding prepaid flights and rental cost. Dublin accommodation is not yet priced; enter it if it is part of your €300 budget. Transport includes fuel, tolls and parking. Other is the emergency buffer. All amounts are editable estimates.</div></section><section class="panel panel-pad"><div class="card-heading"><h3>Expense log</h3><select id="expense-filter" aria-label="Filter expenses">'+options(['All',...TRIP.expenses],expenseFilter)+'</select></div>'+(exRows||'<div class="empty">No expenses logged yet.<br>Add an expense to start tracking.</div>')+'</section></div>';
+ '<section class="panel panel-pad forecast"><div class="card-heading"><h3>Itinerary cost forecast</h3><small>For two</small></div><div class="forecast-grid"><div><small>Core plan</small><strong>'+money(forecast.base)+'</strong></div><div><small>Optional extras</small><strong>+ '+money(forecast.optional)+'</strong></div><div><small>'+(total-forecast.base>=0?'Headroom before extras':'Core plan over budget')+'</small><strong>'+money(Math.abs(total-forecast.base))+'</strong></div></div><p>Core plan + all optional items: '+money(forecast.base+forecast.optional)+'. Estimates only; not deducted from actual spending. Meals, fuel and tolls are allowances, flights and rental are excluded, purchases are extra. Dublin accommodation and overnight parking are not included until entered. Sunday Jervis parking is included.'+(forecast.unknown?' '+forecast.unknown+' prices are not set.':'')+'</p></section><div class="budget-grid"><section class="panel panel-pad"><div class="card-heading"><h3>Planned by category</h3><small>Tap amount to edit</small></div>'+catRows+'<div class="notice" style="margin-top:15px">The €300 starting budget is for two people, excluding prepaid flights and rental cost. Dublin accommodation is not yet priced; enter it if it is part of your €300 budget. Transport includes fuel, tolls and parking. Other is the emergency buffer. All amounts are editable estimates.</div></section><section class="panel panel-pad"><div class="card-heading"><h3>Expense log</h3><select id="expense-filter" aria-label="Filter expenses">'+options(['All',...TRIP.expenses],expenseFilter)+'</select></div>'+(exRows||'<div class="empty">No expenses logged yet.<br>Add an expense to start tracking.</div>')+'</section></div>';
 }
 function renderChecklist(){
  const done=state.checks.filter(c=>c.done).length,total=state.checks.length;
