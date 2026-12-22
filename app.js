@@ -1,0 +1,260 @@
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY='irtrip.2027.v1';
+const csvCats=TRIP.categories;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const safeUrl=url=>{try{const u=new URL(String(url));return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
+const money=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(Number(n)||0);
+const asDate=d=>new Date(d+'T12:00:00Z');
+const fmtDate=d=>asDate(d).toLocaleDateString('en-IE',{day:'numeric',month:'short',weekday:'short',timeZone:'UTC'});
+const dayNum=d=>Number(d.slice(-2));
+const shortDay=d=>asDate(d).toLocaleDateString('en-IE',{weekday:'short',timeZone:'UTC'});
+const iconCat=c=>({'Art & culture':'✳','History':'▥','Shopping':'◇','Food':'♨','Nature':'✺','Travel':'↗','Family':'♡','Other':'·'}[c]||'·');
+const blankState=()=>({
+ version:1,
+ days:TRIP.days.map((d,i)=>({date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:TRIP.schedules[i].map((a,j)=>({id:'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false}))})),
+ places:TRIP.places.map(p=>({id:p[0],name:p[1],category:p[2],address:p[3],lat:p[4],lng:p[5],notes:p[6],url:p[7],estimate:p[8]})),
+ checks:TRIP.checklist.map((c,i)=>({id:'c'+i,group:c[0],text:c[1],done:false})),
+ budget:Object.fromEntries(TRIP.budget),
+ expenses:[], selectedDay:0
+});
+let localOkay=true, startupNotice='';
+function validate(raw){
+ if(!raw||raw.version!==1||!Array.isArray(raw.days)||raw.days.length!==8||!Array.isArray(raw.places)||!Array.isArray(raw.checks)||!Array.isArray(raw.expenses)||!raw.budget||typeof raw.budget!=='object')throw Error('This is not a compatible IRTRIP backup.');
+ const str=(v,max=1000)=>{if(typeof v!=='string'||v.length>max)throw Error('Invalid text in backup.');return v;};
+ const num=(v,max=1000000)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>max)throw Error('Invalid amount in backup.');return v;};
+ const coord=(v,m)=>v===null?null:typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=m?v:(()=>{throw Error('Invalid coordinates.')})();
+ const opt=(v,values)=>{if(!values.includes(v))throw Error('Invalid selection in backup.');return v};
+ const ids=new Set();
+ const unique=v=>{str(v,120);if(!v||ids.has(v))throw Error('Duplicate or missing ID in backup.');ids.add(v);return v};
+ const list=(a,max)=>{if(!Array.isArray(a)||a.length>max)throw Error('Backup has too many items.');return a};
+ const places=list(raw.places,500).map(p=>({id:unique(p.id),name:str(p.name,180),category:opt(p.category,csvCats),address:str(p.address,350),lat:coord(p.lat,90),lng:coord(p.lng,180),notes:str(p.notes,3000),url:str(p.url,2000),estimate:p.estimate===null?null:num(p.estimate)}));
+ const placeIds=new Set(places.map(p=>p.id));
+ const days=raw.days.map((d,i)=>{
+   if(d.date!==TRIP.days[i][0])throw Error('Backup dates do not match this trip.');
+   return {date:d.date,title:str(d.title,150),location:str(d.location,180),status:opt(d.status,['Planned','Flexible','Idea']),summary:str(d.summary,500),image:opt(d.image,['','dublin','kilkenny','coast']),notes:str(d.notes,3000),activities:list(d.activities,500).map(a=>{
+     if(a.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time))throw Error('Invalid activity time.');
+     if(a.placeId&&!placeIds.has(a.placeId))throw Error('An activity refers to a missing place.');
+     return {id:unique(a.id),time:str(a.time,5),title:str(a.title,180),placeId:str(a.placeId,120),notes:str(a.notes,3000),done:Boolean(a.done)};
+   })};
+ });
+ const checks=list(raw.checks,500).map(c=>({id:unique(c.id),group:str(c.group,100),text:str(c.text,300),done:Boolean(c.done)}));
+ const budget=Object.fromEntries(TRIP.expenses.map(c=>[c,num(raw.budget[c])]));
+ const expenses=list(raw.expenses,1000).map(e=>({id:unique(e.id),name:str(e.name,180),category:opt(e.category,TRIP.expenses),amount:num(e.amount),date:str(e.date,10),payer:opt(e.payer,TRIP.people),notes:str(e.notes,1000)}));
+ return {version:1,days,places,checks,budget,expenses,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))};
+}
+let state;
+try{const saved=localStorage.getItem(KEY);state=saved?validate(JSON.parse(saved)):blankState()}catch(e){state=blankState();localOkay=false;startupNotice='Saved data could not be loaded. Export or import a backup before making changes.'}
+let tab='itinerary', placeFilter='All',placeQuery='',mapFilter='all',expenseFilter='All', currentMap=null, markers={}, toastTimer, editHandler=null, editingId='';
+const validTabs=['itinerary','map','saved','budget','checklist','settings'];
+const labels={itinerary:'Itinerary',map:'Map',saved:'Saved places',budget:'Budget',checklist:'Checklist',settings:'Trip settings'};
+const dialog=$('#dialog'), form=$('#editor');
+function persist(quiet=false){
+ try{localStorage.setItem(KEY,JSON.stringify(state));localOkay=true;const el=$('.local-status');if(el)el.innerHTML='<i></i> Saved on this device';return true}
+ catch(e){localOkay=false;const el=$('.local-status');if(el)el.textContent='Saving unavailable';if(!quiet)toast('Could not save locally. Export a backup.');return false}
+}
+function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3500)}
+function change(message){const success=persist();render();if(message&&success)toast(message)}
+function getPlace(id){return state.places.find(p=>p.id===id)}
+function dayIndex(){return state.selectedDay}
+function day(){return state.days[dayIndex()]}
+function mapUrl(p){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([p.name,p.address].filter(Boolean).join(', '))}
+function driveUrl(p){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([p.name,p.address].filter(Boolean).join(', '))}
+function link(url,label,cls=''){const u=safeUrl(url);return u?'<a class="'+esc(cls)+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':''}
+function daysLeft(){
+ const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const val=Object.fromEntries(t.map(p=>[p.type,p.value])), now=Date.UTC(+val.year,+val.month-1,+val.day);
+ return Math.round((Date.parse(TRIP.start+'T00:00:00Z')-now)/86400000);
+}
+function header(title,desc,action=''){return '<div class="section-head"><div class="page-title"><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p></div>'+action+'</div>'}
+function progress(done,total){return '<div class="progress" role="progressbar" aria-label="Progress" aria-valuenow="'+done+'" aria-valuemax="'+Math.max(total,1)+'"><i style="width:'+Math.min(100,total?done/total*100:0)+'%"></i></div>'}
+function pill(status){return '<span class="pill '+esc(status.toLowerCase())+'">'+esc(status)+'</span>'}
+function render(){
+ if(currentMap){currentMap.remove();currentMap=null;markers={}}
+ $$('.navigation button,.mobile-nav button').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ $('#breadcrumb').textContent='Your trip / '+labels[tab];
+ const body=$('#view');
+ body.innerHTML=({itinerary:renderItinerary,map:renderMap,saved:renderPlaces,budget:renderBudget,checklist:renderChecklist,settings:renderSettings}[tab])();
+ if(tab==='map')initMap();
+}
+function renderItinerary(){
+ const d=day(), count=daysLeft(), tripEnded=count<-7, travelling=count<=0&&!tripEnded;
+ const done=d.activities.filter(x=>x.done).length,total=d.activities.length;
+ const dateTabs=state.days.map((x,i)=>'<button class="day-tab '+(i===dayIndex()?'active':'')+'" data-action="day" data-index="'+i+'" aria-pressed="'+(i===dayIndex())+'" title="'+esc(x.location)+'"><span class="day-week">'+shortDay(x.date)+'</span><strong>'+dayNum(x.date)+'</strong><span class="day-label">'+esc(x.location.split(' / ')[0])+'</span><i class="'+x.status.toLowerCase()+'"></i></button>').join('');
+ const rows=d.activities.map((a,i)=>{
+   const p=getPlace(a.placeId);
+   return '<div class="activity '+(a.done?'done':'')+'"><div class="time">'+esc(a.time||'Anytime')+'</div><button class="tick '+(a.done?'checked':'')+'" data-action="toggle-act" data-id="'+esc(a.id)+'" aria-label="'+(a.done?'Mark incomplete':'Complete activity')+'" aria-pressed="'+a.done+'">'+(a.done?'✓':'')+'</button><div class="activity-text"><h3>'+esc(a.title)+'</h3>'+(a.notes?'<p>'+esc(a.notes)+'</p>':'')+'<div class="activity-links">'+(p?link(driveUrl(p),'Directions ↗')+link(p.url,p.id==='kimchi'?'Menu ↗':'Website ↗'):'')+'</div></div><div class="activity-controls"><button class="mini-button" data-action="edit-act" data-id="'+esc(a.id)+'" title="Edit activity" aria-label="Edit '+esc(a.title)+'">✎</button><button class="mini-button" data-action="move-act" data-id="'+esc(a.id)+'" data-direction="-1" '+(i===0?'disabled':'')+' title="Move up" aria-label="Move up">↑</button><button class="mini-button" data-action="move-act" data-id="'+esc(a.id)+'" data-direction="1" '+(i===total-1?'disabled':'')+' title="Move down" aria-label="Move down">↓</button></div></div>';
+ }).join('');
+ const mapPlaces=[...new Set(d.activities.map(a=>a.placeId))].filter(id=>getPlace(id));
+ return '<div class="hero"><div><div class="eyebrow">23 — 30 JANUARY 2027 · IRELAND</div><h1>Irish winter<br>escape.</h1><p>Dublin city days, winding roads and a home base in Clonmel.</p></div><div class="countdown"><strong>'+(tripEnded?'✓':travelling?'✳':count)+'</strong><span>'+(tripEnded?'Trip complete':travelling?'Trip in progress':'days to go')+'</span></div></div>'+
+ '<div class="trip-meta"><div class="meta"><span class="meta-icon">⌂</span><div><small>Home base</small><strong>Clonmel</strong></div></div><div class="meta"><span class="meta-icon">↗</span><div><small>Transport</small><strong>Rental car</strong></div></div><div class="meta"><span class="meta-icon">▤</span><div><small>Trip length</small><strong>8 days · 7 nights</strong></div></div></div>'+
+ '<div class="section-head"><div><h2>Day by day</h2><p>Select a date to build your plan.</p></div><button class="secondary" data-tab="saved">♡ Saved places</button></div><div class="date-strip" aria-label="Trip dates">'+dateTabs+'</div>'+
+ '<div class="content-grid"><section class="panel"><div class="day-banner '+esc(d.image)+'"><div><span class="pill banner-pill">'+esc(fmtDate(d.date))+' · '+esc(d.status)+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(d.summary)+'</p></div><button class="icon-button" data-action="edit-day" title="Edit day" aria-label="Edit day">✎</button></div><div class="timeline-head"><h3>Schedule <span class="muted"> · '+done+'/'+total+' done</span></h3><button class="primary" data-action="add-act">+ Activity</button></div><div class="timeline">'+(rows||'<div class="empty">Nothing scheduled yet. Add an activity when you feel like it.</div>')+'</div></section>'+
+ '<aside class="right-rail"><section class="panel panel-pad"><div class="card-heading"><h3>Day overview</h3>'+pill(d.status)+'</div><p>'+esc(d.location)+'</p>'+progress(done,total)+'<div class="quick-stat"><span class="muted">Completed activities</span><strong>'+done+' / '+total+'</strong></div>'+(mapPlaces.length?'<button class="route-link" data-action="day-map" style="width:100%">Show '+mapPlaces.length+' place'+(mapPlaces.length===1?'':'s')+' on map <span>↗</span></button>':'')+'</section>'+
+ '<section class="panel panel-pad"><div class="card-heading"><h3>Day notes</h3><small id="notes-status">Autosaves</small></div><textarea class="notes" id="day-notes" maxlength="3000" aria-label="Day notes" placeholder="Add reminders or ideas...">'+esc(d.notes)+'</textarea></section>'+
+ (dayIndex()===0?'<div class="notice"><strong>Double-check before leaving</strong>Times assume an early arrival. Kimchi Hophouse is selected, not reserved. Confirm Soldiers & Chiefs access and leave extra time for the airport.</div>':'<div class="notice"><strong>January flexibility</strong>Keep the road trips interchangeable. Check weather, opening hours and daylight on the day.</div>')+'</aside></div>';
+}
+function applyPlaceFilter(){return state.places.filter(p=>(placeFilter==='All'||p.category===placeFilter)&&[p.name,p.address,p.notes].join(' ').toLowerCase().includes(placeQuery.toLowerCase()))}
+function options(values,selected){return values.map(v=>'<option value="'+esc(v)+'" '+(v===selected?'selected':'')+'>'+esc(v)+'</option>').join('')}
+function renderPlaces(){
+ return header('Saved places','All the stops, shops, museums and ideas you might want to visit.','<button class="primary" data-action="add-place">+ Place</button>')+
+ '<div class="toolbar"><div class="filter-group"><input class="search" id="place-search" placeholder="Search places…" aria-label="Search places" value="'+esc(placeQuery)+'"><select id="place-filter" aria-label="Filter by category">'+options(['All',...csvCats],placeFilter)+'</select></div><small id="place-count">'+applyPlaceFilter().length+' places</small></div><div class="place-grid" id="places-list">'+placeCards()+'</div>';
+}
+function placeCards(){return applyPlaceFilter().map(p=>{
+ const planned=state.days.some(d=>d.activities.some(a=>a.placeId===p.id));
+ const cl=p.category.toLowerCase().split(' ')[0];
+ return '<article class="panel place-card"><div class="place-top"><div class="category-icon '+esc(cl)+'">'+iconCat(p.category)+'</div><span class="pill '+(planned?'planned':'idea')+'">'+(planned?'In itinerary':'Saved idea')+'</span></div><h3>'+esc(p.name)+'</h3><p class="place-address">'+esc(p.address||'Location not set')+'</p><p>'+esc(p.notes)+'</p>'+(p.estimate!==null?'<small>'+ (p.estimate===0?'Free / no planned fee':'Est. '+money(p.estimate)+' for two')+'</small>':'')+'<div class="place-bottom"><button class="secondary" data-action="plan-place" data-id="'+esc(p.id)+'">+ Add to day</button>'+link(driveUrl(p),'Directions ↗')+link(p.url,'Website ↗')+'<button data-action="edit-place" data-id="'+esc(p.id)+'">Edit</button></div></article>'
+ }).join('')||'<div class="empty">No places match your search.</div>';}
+function selectedMapPlaces(){
+ const ids=mapFilter==='all'?null:new Set(state.days[Number(mapFilter)]?.activities.map(a=>a.placeId)||[]);
+ return state.places.filter(p=>!ids||ids.has(p.id));
+}
+function renderMap(){
+ const ps=selectedMapPlaces();
+ return header('Explore on the map','See your destinations and open directions in Google Maps.')+
+ '<div class="toolbar"><div class="filter-group"><select id="map-filter" aria-label="Map day filter"><option value="all">All saved places</option>'+state.days.map((d,i)=>'<option value="'+i+'" '+(String(i)===mapFilter?'selected':'')+'>'+esc(fmtDate(d.date)+' · '+d.location)+'</option>').join('')+'</select><button class="secondary" data-action="fit-map">⌖ Fit all places</button></div><small>'+ps.length+' places</small></div><div class="map-layout"><section class="panel map-outer"><div id="map" class="map" aria-label="Interactive map"></div><div class="map-caption">Pins are approximate reference locations. Use individual navigation links for exact addresses. Map tiles require internet. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</div></section><section class="panel map-list">'+(ps.map((p,i)=>'<div class="map-entry"><div class="category-icon">'+iconCat(p.category)+'</div><button data-action="focus-map" data-id="'+esc(p.id)+'"><h3>'+esc(p.name)+'</h3><small>'+esc(p.address||'No address')+'</small></button>'+link(driveUrl(p),'↗','icon-button')+'</div>').join('')||'<div class="empty">No locations for this day yet.</div>')+'</section></div>';
+}
+function initMap(){
+ if(!globalThis.L){$('#map').textContent='Map could not load. Use the directions links in the list.';return}
+ currentMap=L.map('map',{scrollWheelZoom:false,zoomControl:true}).setView([52.8,-7.2],7);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(currentMap);
+ selectedMapPlaces().forEach(p=>{
+   if(p.lat===null||p.lng===null)return;
+   const mark=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'map-marker'+(p.category==='Food'?' place':''),html:esc(iconCat(p.category)),iconSize:[29,29],iconAnchor:[14,14]}),title:p.name,alt:p.name});
+   mark.bindPopup('<strong>'+esc(p.name)+'</strong><p>'+esc(p.address)+'</p>'+link(driveUrl(p),'Directions ↗')+' '+link(p.url,'Website ↗')).addTo(currentMap);markers[p.id]=mark;
+ });
+ fitMap();
+}
+function fitMap(){if(!currentMap)return;const m=Object.values(markers);if(m.length===1){currentMap.setView(m[0].getLatLng(),14)}else if(m.length){currentMap.fitBounds(L.featureGroup(m).getBounds(),{padding:[35,35],maxZoom:14})}else currentMap.setView([52.8,-7.2],7)}
+function spentFor(c){return state.expenses.filter(e=>e.category===c).reduce((a,e)=>a+e.amount,0)}
+function renderBudget(){
+ const total=Object.values(state.budget).reduce((a,v)=>a+v,0),actual=state.expenses.reduce((a,e)=>a+e.amount,0), left=total-actual;
+ const catRows=TRIP.expenses.map(c=>{const s=spentFor(c),b=state.budget[c];return '<div class="budget-line"><div class="row"><strong>'+esc(c)+'</strong><button data-action="edit-budget" data-cat="'+esc(c)+'">'+money(s)+' / '+money(b)+' ✎</button></div>'+progress(s,b)+'</div>'}).join('');
+ const ex=state.expenses.filter(e=>expenseFilter==='All'||e.category===expenseFilter).slice().reverse();
+ const exRows=ex.map(e=>'<div class="expense"><div class="left"><h3>'+esc(e.name)+'</h3><small>'+esc(e.date)+' · '+esc(e.category)+' · '+esc(e.payer)+'</small>'+(e.notes?'<p class="muted">'+esc(e.notes)+'</p>':'')+'</div><div class="right"><strong>'+money(e.amount)+'</strong><button class="icon-button" data-action="edit-expense" data-id="'+esc(e.id)+'" aria-label="Edit expense">✎</button></div></div>').join('');
+ return header('Trip budget','Estimated spending for two, plus the real expenses you record.','<button class="primary" data-action="add-expense">+ Expense</button>')+
+ '<div class="summary-grid"><div class="panel summary-card"><small>Planned</small><strong>'+money(total)+'</strong><p>Editable category totals</p></div><div class="panel summary-card"><small>Actual spent</small><strong>'+money(actual)+'</strong><p>'+state.expenses.length+' expense'+(state.expenses.length===1?'':'s')+'</p></div><div class="panel summary-card accent"><small>'+ (left<0?'Over budget':'Remaining')+'</small><strong>'+money(Math.abs(left))+'</strong><p>Against planned total</p></div></div>'+
+ '<div class="budget-grid"><section class="panel panel-pad"><div class="card-heading"><h3>Planned by category</h3><small>Tap amount to edit</small></div>'+catRows+'<div class="notice" style="margin-top:15px">Starting estimates are placeholders, not actual booking costs. Add the rental car and flights if you want to include them.</div></section><section class="panel panel-pad"><div class="card-heading"><h3>Expense log</h3><select id="expense-filter" aria-label="Filter expenses">'+options(['All',...TRIP.expenses],expenseFilter)+'</select></div>'+(exRows||'<div class="empty">No expenses logged yet.<br>Add an expense to start tracking.</div>')+'</section></div>';
+}
+function renderChecklist(){
+ const done=state.checks.filter(c=>c.done).length,total=state.checks.length;
+ const groups=[...new Set(state.checks.map(c=>c.group))];
+ return header('Before you go','Keep travel documents, packing and last-minute reminders in one place.','<button class="primary" data-action="add-check">+ Item</button>')+
+ '<section class="panel panel-pad" style="margin-bottom:20px"><div class="card-heading"><h3>'+done+' of '+total+' ready</h3><strong>'+Math.round(total?done/total*100:0)+'%</strong></div>'+progress(done,total)+'</section><div class="checklist-grid">'+groups.map(g=>'<section class="panel panel-pad"><div class="card-heading"><h3>'+esc(g)+'</h3><small>'+state.checks.filter(c=>c.group===g&&c.done).length+'/'+state.checks.filter(c=>c.group===g).length+'</small></div>'+state.checks.filter(c=>c.group===g).map(c=>'<div class="check-item '+(c.done?'done':'')+'"><button class="tick '+(c.done?'checked':'')+'" data-action="toggle-check" data-id="'+esc(c.id)+'" aria-label="'+(c.done?'Uncheck ':'Check ')+esc(c.text)+'" aria-pressed="'+c.done+'">'+(c.done?'✓':'')+'</button><span>'+esc(c.text)+'</span><button class="mini-button" data-action="edit-check" data-id="'+esc(c.id)+'" aria-label="Edit item">✎</button></div>').join('')+'</section>').join('')+(groups.length?'':'<div class="empty">No checklist items yet.</div>')+'</div>';
+}
+function renderSettings(){
+ return header('Trip settings','Your itinerary stays in your browser. Export a copy whenever you want to share your changes.')+
+ '<div class="settings-grid"><section class="panel"><h3>Data & backup</h3><p>There is no sign-in, database or automatic synchronisation. Export your trip to a JSON file and import it on another device. Import replaces all current data, so export a backup first.</p><div class="button-row"><button class="primary" data-action="export">↓ Export JSON</button><button class="secondary" data-action="import">↑ Import JSON</button></div></section>'+
+ '<section class="panel"><h3>Offline use</h3><p>Once this site has loaded online and its offline cache is ready, the itinerary, budget, places and checklist can open offline. Online maps and external directions or websites need a connection. Add to your home screen using your browser menu if supported.</p><div class="button-row"><button class="secondary" data-action="offline-status">Check offline status</button></div></section>'+
+ '<section class="panel"><h3>Trip details</h3><p>23–30 January 2027 · Clonmel base · two travellers · rental car. Dates are fixed to this trip. Tentative times are editable; confirm winter hours and bookings before visiting.</p><p style="margin-top:12px">The initial itinerary is hosted publicly on GitHub Pages. Personal notes and expenses entered in the app stay on this device; do not enter sensitive identifiers in the public source files.</p></section>'+
+ '<section class="panel"><h3>Reset local changes</h3><p>Restore the original itinerary and remove your local edits, expenses and checklist progress. This cannot be undone without an exported backup.</p><div class="button-row"><button class="danger" data-action="reset">Reset to defaults</button></div></section>'+
+ '<section class="panel"><h3>Photo credits & map data</h3><ul><li>'+link('https://commons.wikimedia.org/wiki/File:Copper_Coast_UNESCO_Global_Geopark_22.jpg','Copper Coast — Pocyun photograph')+' · '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</li><li>'+link("https://commons.wikimedia.org/wiki/File:Ha%27_Penny_Bridge_over_the_river_Lilley.jpg",'Dublin — Curtiscmb')+' · '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</li><li>'+link('https://commons.wikimedia.org/wiki/File:Kilkenny_Castle_from_river.jpg','Kilkenny — Stevage')+' · '+link('https://creativecommons.org/licenses/by-sa/2.5/','CC BY-SA 2.5')+'</li></ul><p>Images resized and converted to WebP; displayed with CSS crops. Maps: '+link('https://www.openstreetmap.org/copyright','OpenStreetMap contributors')+'; map interface: '+link('https://leafletjs.com/','Leaflet')+' (BSD 2-Clause).</p></section></div>';
+}
+function switchTab(name,scroll=true){if(!validTabs.includes(name))return;tab=name;if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);render();if(scroll)window.scrollTo({top:0,behavior:'instant'})}
+function field(name,label,value='',type='text',extra=''){
+ const ident='f-'+name;
+ return '<div class="field"><label for="'+ident+'">'+esc(label)+'</label><input id="'+ident+'" name="'+esc(name)+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></div>';
+}
+function textarea(name,label,value='',max=3000){return '<div class="field"><label for="f-'+name+'">'+esc(label)+'</label><textarea id="f-'+name+'" name="'+name+'" maxlength="'+max+'">'+esc(value)+'</textarea></div>'}
+function selectField(name,label,html){return '<div class="field"><label for="f-'+name+'">'+esc(label)+'</label><select id="f-'+name+'" name="'+name+'">'+html+'</select></div>'}
+function selectDayOptions(selected){return state.days.map((d,i)=>'<option value="'+i+'" '+(i===Number(selected)?'selected':'')+'>'+esc(fmtDate(d.date)+' · '+d.title)+'</option>').join('')}
+function placeOptions(sel){return '<option value="">No saved place</option>'+state.places.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===sel?'selected':'')+'>'+esc(p.name)+'</option>').join('')}
+function openEditor(title,html,handler,remove=null){
+ editHandler=handler;editingId='';
+ $('#dialog-title').textContent=title;$('#fields').innerHTML=html;$('#dialog-extra').innerHTML='';
+ if(remove){const btn=document.createElement('button');btn.type='button';btn.className='danger';btn.textContent='Delete';btn.onclick=()=>{if(confirm('Delete this item?')){remove();dialog.close();change('Deleted')}};$('#dialog-extra').append(btn)}
+ if(!dialog.open)dialog.showModal();
+}
+function editDay(){
+ const d=day();openEditor('Edit day',field('title','Day title',d.title,'text','required maxlength="150"')+field('location','Location',d.location,'text','required maxlength="180"')+selectField('status','Plan status',options(['Planned','Flexible','Idea'],d.status))+field('summary','Short description',d.summary,'text','maxlength="500"')+selectField('image','Cover image',options(['','dublin','kilkenny','coast'],d.image).replace('value=""','value=""').replace('></option>','>Solid green</option>'))+textarea('notes','Day notes',d.notes),fd=>{Object.assign(d,{title:fd.title.trim(),location:fd.location.trim(),status:fd.status,summary:fd.summary,image:fd.image,notes:fd.notes});});
+}
+function editActivity(id,seedPlace=''){
+ const from=dayIndex(),d=state.days[from],a=d.activities.find(x=>x.id===id),p=getPlace(seedPlace);
+ const init=a||{time:'',title:p?p.name:'',placeId:seedPlace,notes:'',done:false};
+ openEditor(a?'Edit activity':'Add activity',selectField('day','Day',selectDayOptions(from))+field('title','Activity',init.title,'text','required maxlength="180"')+field('time','Time (leave blank for anytime)',init.time,'time')+selectField('place','Saved place',placeOptions(init.placeId))+textarea('notes','Notes',init.notes),fd=>{
+ const item={id:a?.id||uid(),time:fd.time,title:fd.title.trim(),placeId:fd.place,notes:fd.notes,done:init.done};
+ const target=Number(fd.day);if(a&&target===from){d.activities[d.activities.indexOf(a)]=item}else{if(a)d.activities=d.activities.filter(x=>x.id!==a.id);state.days[target].activities.push(item)}
+ state.selectedDay=target;
+ if(tab==='saved'){tab='itinerary';history.replaceState(null,'','#itinerary')}
+ },a?()=>{d.activities=d.activities.filter(x=>x.id!==a.id)}:null);
+}
+function editPlace(id){
+ const p=getPlace(id),v=p||{name:'',category:'Other',address:'',lat:null,lng:null,notes:'',url:'',estimate:null};
+ openEditor(p?'Edit place':'Add a saved place',field('name','Name',v.name,'text','required maxlength="180"')+selectField('category','Category',options(csvCats,v.category))+field('address','Address or location',v.address,'text','maxlength="350"')+'<div class="two-fields">'+field('lat','Latitude (optional)',v.lat??'','number','step="any" min="-90" max="90"')+field('lng','Longitude (optional)',v.lng??'','number','step="any" min="-180" max="180"')+'</div><small>Enter coordinates only if you know them. No coordinates? The directions link still works via the address.</small>'+textarea('notes','Notes',v.notes)+field('url','Website or menu (optional)',v.url,'url','maxlength="2000"')+field('estimate','Estimated cost for two (€)',v.estimate??'','number','step="0.01" min="0" max="1000000"'),fd=>{
+ if((fd.lat==='')!==(fd.lng===''))throw Error('Enter both coordinates or leave both blank.');
+ if(fd.url&&!safeUrl(fd.url))throw Error('Please use an http or https website.');
+ const item={id:p?.id||uid(),name:fd.name.trim(),category:fd.category,address:fd.address,lat:fd.lat===''?null:Number(fd.lat),lng:fd.lng===''?null:Number(fd.lng),notes:fd.notes,url:fd.url,estimate:fd.estimate===''?null:Number(fd.estimate)};
+ if(p)state.places[state.places.indexOf(p)]=item;else state.places.push(item);
+ },p?()=>{state.places=state.places.filter(x=>x.id!==p.id);state.days.forEach(d=>d.activities.forEach(a=>{if(a.placeId===p.id)a.placeId=''}))}:null);
+}
+function editExpense(id){
+ const e=state.expenses.find(x=>x.id===id),v=e||{name:'',category:'Food',amount:'',date:day().date,payer:'Shared',notes:''};
+ openEditor(e?'Edit expense':'Log an expense',field('name','Expense',v.name,'text','required maxlength="180"')+selectField('category','Category',options(TRIP.expenses,v.category))+field('amount','Amount (€)',v.amount,'number','required step="0.01" min="0" max="1000000"')+field('date','Date',v.date,'date','required')+selectField('payer','Paid by',options(TRIP.people,v.payer))+textarea('notes','Notes',v.notes,1000),fd=>{
+ const item={id:e?.id||uid(),name:fd.name.trim(),category:fd.category,amount:Math.round(Number(fd.amount)*100)/100,date:fd.date,payer:fd.payer,notes:fd.notes};
+ if(e)state.expenses[state.expenses.indexOf(e)]=item;else state.expenses.push(item);
+ },e?()=>{state.expenses=state.expenses.filter(x=>x.id!==e.id)}:null)
+}
+function editBudget(c){openEditor('Budget · '+c,field('amount','Planned amount for two (€)',state.budget[c],'number','required min="0" max="1000000" step="0.01"'),fd=>{state.budget[c]=Math.round(Number(fd.amount)*100)/100})}
+function editCheck(id){
+ const c=state.checks.find(x=>x.id===id),v=c||{text:'',group:'Before leaving',done:false};
+ openEditor(c?'Edit checklist item':'Add checklist item',field('text','Item',v.text,'text','required maxlength="300"')+field('group','Section',v.group,'text','required maxlength="100"'),fd=>{const item={id:c?.id||uid(),text:fd.text.trim(),group:fd.group.trim(),done:v.done};if(c)state.checks[state.checks.indexOf(c)]=item;else state.checks.push(item)},c?()=>{state.checks=state.checks.filter(x=>x.id!==c.id)}:null);
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='IRTRIP-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Backup downloaded.');
+}
+$('#import-file').addEventListener('change',async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{if(file.size>4000000)throw Error('Backup is too large.');const imported=validate(JSON.parse(await file.text()));if(confirm('Replace this device’s current itinerary, budget, places and checklist with this backup?')){state=imported;change('Backup imported.')}}
+ catch(err){toast('Import failed: '+err.message)}
+});
+form.addEventListener('submit',e=>{
+ e.preventDefault();if(!editHandler)return;
+ const fd=Object.fromEntries(new FormData(form));
+ for(const k of ['name','title','text','group','location'])if(k in fd&&!fd[k].trim()){toast('Please complete required fields.');return}
+ try{editHandler(fd);dialog.close();change('Saved.')}catch(err){const el=$('#dialog-extra');let msg=el.querySelector('.invalid');if(!msg){msg=document.createElement('p');msg.className='invalid';el.append(msg)}msg.textContent=err.message}
+});
+dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('[data-tab]');if(nav){switchTab(nav.dataset.tab);return}
+ const b=e.target.closest('[data-action]');if(!b)return;
+ const action=b.dataset.action,id=b.dataset.id;
+ if(action==='day'){state.selectedDay=+b.dataset.index;change();return}
+ if(action==='edit-day')return editDay();
+ if(action==='add-act')return editActivity();
+ if(action==='edit-act')return editActivity(id);
+ if(action==='toggle-act'){const a=day().activities.find(x=>x.id===id);if(a){a.done=!a.done;change()}return}
+ if(action==='move-act'){const a=day().activities,i=a.findIndex(x=>x.id===id),j=i+Number(b.dataset.direction);if(i>=0&&j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];change()}return}
+ if(action==='day-map'){mapFilter=String(dayIndex());switchTab('map');return}
+ if(action==='fit-map')return fitMap();
+ if(action==='focus-map'){const m=markers[id],p=getPlace(id);if(m){currentMap.setView(m.getLatLng(),15);m.openPopup();$('#map').scrollIntoView({block:'nearest',behavior:'smooth'})}else if(p){window.open(mapUrl(p),'_blank','noopener,noreferrer')}return}
+ if(action==='add-place')return editPlace();
+ if(action==='edit-place')return editPlace(id);
+ if(action==='plan-place')return editActivity(null,id);
+ if(action==='add-expense')return editExpense();
+ if(action==='edit-expense')return editExpense(id);
+ if(action==='edit-budget')return editBudget(b.dataset.cat);
+ if(action==='add-check')return editCheck();
+ if(action==='edit-check')return editCheck(id);
+ if(action==='toggle-check'){const c=state.checks.find(x=>x.id===id);if(c){c.done=!c.done;change()}return}
+ if(action==='close'){dialog.close();return}
+ if(action==='export')return exportData();
+ if(action==='import')return $('#import-file').click();
+ if(action==='reset'){if(confirm('Restore the original trip? This removes every change made on this device.')){state=blankState();change('Original trip restored.')}return}
+ if(action==='offline-status'){toast(navigator.serviceWorker?.controller?'Offline cache is active.':'Offline caching is not active yet. Open this site via HTTPS and reload once.');return}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='day-notes'){day().notes=e.target.value;const saved=persist(true);$('#notes-status').textContent=saved?'Saved':'Not saved'}
+ if(e.target.id==='place-search'){placeQuery=e.target.value;$('#places-list').innerHTML=placeCards();$('#place-count').textContent=applyPlaceFilter().length+' places'}
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='place-filter'){placeFilter=e.target.value;$('#places-list').innerHTML=placeCards();$('#place-count').textContent=applyPlaceFilter().length+' places'}
+ if(e.target.id==='map-filter'){mapFilter=e.target.value;render()}
+ if(e.target.id==='expense-filter'){expenseFilter=e.target.value;render()}
+});
+window.addEventListener('hashchange',()=>switchTab(location.hash.slice(1)||'itinerary'));
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&!dialog.open){try{state=validate(JSON.parse(e.newValue));render()}catch{}}});
+switchTab(validTabs.includes(location.hash.slice(1))?location.hash.slice(1):'itinerary',false);
+if(startupNotice)toast(startupNotice);
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
