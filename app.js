@@ -11,10 +11,10 @@ const fmtDate=d=>asDate(d).toLocaleDateString('en-IE',{day:'numeric',month:'shor
 const dayNum=d=>Number(d.slice(-2));
 const shortDay=d=>asDate(d).toLocaleDateString('en-IE',{weekday:'short',timeZone:'UTC'});
 const iconCat=c=>({'Art & culture':'✳︎','History':'▥','Shopping':'◇','Food':'♨︎','Nature':'✺','Travel':'↗','Family':'♡','Other':'·'}[c]||'·');
-const blankState=(revision=5)=>({
+const blankState=(revision=6)=>({
  version:1, planRevision:revision,
- days:TRIP.days.map((day,i)=>{const d=revision===2&&i<2?TRIP.v2Days[i]:revision===3&&i===1?TRIP.v3Day:revision<5?TRIP.v4Days[i]:day,schedule=revision===2&&i<2?TRIP.v2Schedules[i]:revision===3&&i===1?TRIP.v3Schedule:revision<5?TRIP.v4Schedules[i]:TRIP.schedules[i];return {date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:schedule.map((a,j)=>({id:a[6]||'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false,cost:a[4],mode:a[5],optional:Boolean(a[7])}))}}),
- places:TRIP.places.filter(p=>(revision!==2||p[0]!=='park-merrion')&&(revision===5||!TRIP.guideNewPlaces.includes(p[0]))).map(p=>{const pre=revision===2?TRIP.v2PlaceValues.find(x=>x[0]===p[0]):revision===3?TRIP.v3PlaceValues.find(x=>x[0]===p[0]):null,old=revision<5?TRIP.v4PlaceValues.find(x=>x[0]===p[0]):null,details=pre||old;return {id:p[0],name:p[1],category:p[2],address:p[3],lat:old?old[4]:p[4],lng:old?old[5]:p[5],notes:details?details[1]:p[6],url:details?details[2]:p[7],estimate:details?details[3]:p[8]}}),
+ days:TRIP.days.map((day,i)=>{const d=revision===2&&i<2?TRIP.v2Days[i]:revision===3&&i===1?TRIP.v3Day:revision<5?TRIP.v4Days[i]:revision===5&&i===1?[...day.slice(0,6),TRIP.v5SundayNotes]:day,schedule=revision===2&&i<2?TRIP.v2Schedules[i]:revision===3&&i===1?TRIP.v3Schedule:revision<5?TRIP.v4Schedules[i]:revision===5&&i===1?TRIP.v5SundaySchedule:TRIP.schedules[i];return {date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:schedule.map((a,j)=>({id:a[6]||'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false,cost:a[4],mode:a[5],optional:Boolean(a[7])}))}}),
+ places:TRIP.places.filter(p=>(revision!==2||p[0]!=='park-merrion')&&(revision>=5||!TRIP.guideNewPlaces.includes(p[0]))&&(revision<6||p[0]!=='library')).map(p=>{const pre=revision===2?TRIP.v2PlaceValues.find(x=>x[0]===p[0]):revision===3?TRIP.v3PlaceValues.find(x=>x[0]===p[0]):null,old=revision<5?TRIP.v4PlaceValues.find(x=>x[0]===p[0]):null,details=pre||old;return {id:p[0],name:p[1],category:p[2],address:p[3],lat:old?old[4]:p[4],lng:old?old[5]:p[5],notes:details?details[1]:p[6],url:details?details[2]:p[7],estimate:details?details[3]:p[8]}}),
  checks:TRIP.checklist.map((c,i)=>({id:'c'+i,group:c[0],text:c[1],done:false})),
  budget:Object.fromEntries(TRIP.budget),
  expenses:[], selectedDay:0,dayChoices:[...GUIDE_DEFAULT_CHOICES],routePlans:{}
@@ -44,12 +44,13 @@ function validate(raw){
  const expenses=list(raw.expenses,1000).map(e=>({id:unique(e.id),name:str(e.name,180),category:opt(e.category,TRIP.expenses),amount:num(e.amount),date:str(e.date,10),payer:opt(e.payer,TRIP.people),notes:str(e.notes,1000)}));
  const dayChoices=Array.isArray(raw.dayChoices)&&raw.dayChoices.length===8?raw.dayChoices.map((x,i)=>i<2||i===7?true:Boolean(x)):[...GUIDE_DEFAULT_CHOICES];
  const routePlans={};for(const preset of GUIDE_PRESETS){const p=raw.routePlans?.[preset.key];if(!p||!Array.isArray(p.stops)||p.stops.length>25||!['walk','drive'].includes(p.mode)||typeof p.start!=='string'||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(p.start))continue;routePlans[preset.key]={mode:p.mode,start:p.start,stops:p.stops.filter(s=>s&&placeIds.has(s.placeId)&&Number.isFinite(s.dwell)&&s.dwell>=0&&s.dwell<=600).map(s=>({placeId:s.placeId,dwell:Math.round(s.dwell)}))}}
- return upgradePlan({version:1,planRevision:raw.planRevision===5?5:raw.planRevision===4?4:raw.planRevision===3?3:raw.planRevision===2?2:1,days,places,checks,budget,expenses,dayChoices,routePlans,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))});
+ return upgradePlan({version:1,planRevision:raw.planRevision===6?6:raw.planRevision===5?5:raw.planRevision===4?4:raw.planRevision===3?3:raw.planRevision===2?2:1,days,places,checks,budget,expenses,dayChoices,routePlans,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))});
 }
 function upgradePlan(s){
- if(s.planRevision===5)return s;
- if(s.planRevision===4)return upgradeGuide(s);
- if(s.planRevision===3)return upgradeGuide(upgradeJervis(s));
+ if(s.planRevision===6)return s;
+ if(s.planRevision===5)return upgradeDublin(s);
+ if(s.planRevision===4)return upgradeDublin(upgradeGuide(s));
+ if(s.planRevision===3)return upgradeDublin(upgradeGuide(upgradeJervis(s)));
  if(s.planRevision===1){
  const fresh=blankState(2);
  for(const p of fresh.places){
@@ -72,7 +73,7 @@ function upgradePlan(s){
  });
  s.planRevision=2;
  }
- return upgradeGuide(upgradeJervis(upgradeSunday(s)));
+ return upgradeDublin(upgradeGuide(upgradeJervis(upgradeSunday(s))));
 }
 function upgradeSunday(s){
  const old=blankState(2),fresh=blankState(3),oActs=old.days.slice(0,2).flatMap(d=>d.activities);
@@ -173,6 +174,28 @@ function upgradeGuide(s){
  }
  s.dayChoices??=[...GUIDE_DEFAULT_CHOICES];s.routePlans??={};s.planRevision=5;return s;
 }
+function upgradeDublin(s){
+ const old=blankState(5),fresh=blankState(6),day=s.days[1],before=old.days[1],after=fresh.days[1];
+ // The requested stop removal and 10:00 start apply to existing trips too.
+ day.activities=day.activities.filter(a=>a.placeId!=='library'&&!(a.id==='a0-3'&&a.title==='The Library Project'));
+ for(const item of day.activities){
+   const prior=before.activities.find(a=>a.id===item.id),next=after.activities.find(a=>a.id===item.id);
+   if(!prior||!next)continue;
+   if(item.id==='park0'||item.time===prior.time)item.time=next.time;
+   if(item.notes===prior.notes)item.notes=next.notes;
+ }
+ if(day.notes===before.notes)day.notes=after.notes;
+ s.routePlans??={};
+ const route=s.routePlans['sun-walk'];
+ if(route){
+   route.start='10:00';
+   route.stops=route.stops.filter(a=>a.placeId!=='library');
+   for(const stop of route.stops)if(stop.placeId==='gallery'&&stop.dwell===65)stop.dwell=95;
+ }
+ // Only remove the saved place if no other day or route still references it.
+ if(!s.days.some(d=>d.activities.some(a=>a.placeId==='library'))&&!Object.values(s.routePlans).some(p=>p.stops.some(a=>a.placeId==='library')))s.places=s.places.filter(p=>p.id!=='library');
+ s.planRevision=6;return s;
+}
 let state;
 try{const saved=localStorage.getItem(KEY);state=saved?validate(JSON.parse(saved)):blankState()}catch(e){state=blankState();localOkay=false;startupNotice='Saved data could not be loaded. Export or import a backup before making changes.'}
 if(localOkay&&[['Transport',100],['Food',180],['Activities',60],['Shopping',100],['Accommodation',0],['Other',40]].every(([c,n])=>state.budget[c]===n)){
@@ -231,9 +254,9 @@ function renderItinerary(){
  '<div class="trip-meta"><div class="meta"><span class="meta-icon">⌂</span><div><small>Home base</small><strong>Clonmel</strong></div></div><div class="meta"><span class="meta-icon">↗</span><div><small>Transport</small><strong>Drive + walk</strong></div></div><div class="meta"><span class="meta-icon">▤</span><div><small>Trip length</small><strong>8 days · 7 nights</strong></div></div></div>'+
  '<div class="section-head"><div><h2>Day by day</h2><p>Select a date to see walking routes and estimated costs for two.</p></div><button class="secondary" data-tab="saved">♡ Saved places</button></div><div class="date-strip" aria-label="Trip dates">'+dateTabs+'</div>'+
  '<div class="content-grid"><section class="panel"><div class="day-banner '+esc(d.image)+'"><div><span class="pill banner-pill">'+esc(fmtDate(d.date))+' · '+esc(d.status)+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(d.summary)+'</p></div><button class="icon-button" data-action="edit-day" title="Edit day" aria-label="Edit day">✎</button></div><div class="timeline-head"><h3>Schedule <span class="muted"> · '+done+'/'+total+' done</span></h3><button class="primary" data-action="add-act">+ Activity</button></div><div class="timeline">'+(rows||'<div class="empty">Nothing scheduled yet. Add an activity when you feel like it.</div>')+'</div></section>'+
- '<aside class="right-rail"><section class="panel panel-pad"><div class="card-heading"><h3>Day overview</h3>'+pill(d.status)+'</div><p>'+esc(d.location)+'</p>'+progress(done,total)+'<div class="quick-stat"><span class="muted">Completed activities</span><strong>'+done+' / '+total+'</strong></div><div class="estimate-summary"><small>ESTIMATE FOR TWO</small><strong>'+money(est.base)+'</strong>'+(est.optional?'<p>+ '+money(est.optional)+' optional</p>':'')+(est.unknown?'<p>'+est.unknown+' prices not set</p>':'')+'<p>Flights and rental excluded. Fuel, tolls and meals are allowances; shopping extra. Any missing prices are excluded until entered.</p></div>'+(dayIndex()===1?'<div class="walking-summary"><strong>Jervis walking loop · 7.7 km</strong><small>About 1 h 33 min walking, plus time at each stop. Return to the same car park.</small><div class="activity-links">'+link(walkRoute(['park-dublin','gallery','forbidden','library','subcity']),'Morning walk ↗')+link(walkRoute(['subcity','kimchi','barracks','park-dublin']),'Afternoon walk ↗')+'</div></div>':'')+(mapPlaces.length?'<button class="route-link" data-action="day-map" style="width:100%">Show '+mapPlaces.length+' place'+(mapPlaces.length===1?'':'s')+' on map <span>↗</span></button>':'')+'</section>'+
+ '<aside class="right-rail"><section class="panel panel-pad"><div class="card-heading"><h3>Day overview</h3>'+pill(d.status)+'</div><p>'+esc(d.location)+'</p>'+progress(done,total)+'<div class="quick-stat"><span class="muted">Completed activities</span><strong>'+done+' / '+total+'</strong></div><div class="estimate-summary"><small>ESTIMATE FOR TWO</small><strong>'+money(est.base)+'</strong>'+(est.optional?'<p>+ '+money(est.optional)+' optional</p>':'')+(est.unknown?'<p>'+est.unknown+' prices not set</p>':'')+'<p>Flights and rental excluded. Fuel, tolls and meals are allowances; shopping extra. Any missing prices are excluded until entered.</p></div>'+(dayIndex()===1?'<div class="walking-summary"><strong>Jervis walking loop · 7.6 km</strong><small>About 1 h 41 min walking, plus time at each stop. Return to the same car park.</small><div class="activity-links">'+link(walkRoute(['park-dublin','gallery','forbidden','subcity']),'Morning walk ↗')+link(walkRoute(['subcity','kimchi','barracks','park-dublin']),'Afternoon walk ↗')+'</div></div>':'')+(mapPlaces.length?'<button class="route-link" data-action="day-map" style="width:100%">Show '+mapPlaces.length+' place'+(mapPlaces.length===1?'':'s')+' on map <span>↗</span></button>':'')+'</section>'+
  '<section class="panel panel-pad"><div class="card-heading"><h3>Day notes</h3><small id="notes-status">Autosaves</small></div><textarea class="notes" id="day-notes" maxlength="3000" aria-label="Day notes" placeholder="Add reminders or ideas...">'+esc(d.notes)+'</textarea></section>'+
- (dayIndex()===0?'<div class="notice"><strong>Saturday night arrival</strong>Confirm flight and accommodation details, including overnight parking. The hotel price is not yet included; enter it when known.</div>':dayIndex()===1?'<div class="notice"><strong>Sunday opening hours</strong>National Gallery opens at 11:00, Collins Barracks at 13:00. Check seasonal closures and the Library Project exhibition. Jervis car park closes at 20:00. Kimchi is selected, not reserved.</div>':'<div class="notice"><strong>January flexibility</strong>Keep the road trips interchangeable. Check weather, opening hours and daylight on the day.</div>')+'</aside></div>';
+ (dayIndex()===0?'<div class="notice"><strong>Saturday night arrival</strong>Confirm flight and accommodation details, including overnight parking. The hotel price is not yet included; enter it when known.</div>':dayIndex()===1?'<div class="notice"><strong>Sunday opening hours</strong>National Gallery opens at 11:00, Collins Barracks at 13:00. Check seasonal closures. Jervis car park closes at 20:00. Kimchi is selected, not reserved.</div>':'<div class="notice"><strong>January flexibility</strong>Keep the road trips interchangeable. Check weather, opening hours and daylight on the day.</div>')+'</aside></div>';
 }
 function applyPlaceFilter(){return state.places.filter(p=>(placeFilter==='All'||p.category===placeFilter)&&[p.name,p.address,p.notes].join(' ').toLowerCase().includes(placeQuery.toLowerCase()))}
 function options(values,selected){return values.map(v=>'<option value="'+esc(v)+'" '+(v===selected?'selected':'')+'>'+esc(v)+'</option>').join('')}

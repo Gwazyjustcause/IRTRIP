@@ -41,7 +41,7 @@ const TRIP = {
       "Planned",
       "Art, manga, Korean lunch and military history; then drive to Clonmel.",
       "dublin",
-      "Check out and park at Jervis Shopping Centre (€15 daily maximum for one car, Sunday 09:30–20:00). Leave the car there all day. Explore the city on foot, then walk back to the same car park before leaving for Clonmel. Suggested walking loop is about 7.7 km / about 1 h 43 min, excluding stops."
+      "Check out and park at Jervis Shopping Centre (€15 daily maximum for one car, Sunday 09:30–20:00). Leave the car there all day. Explore the city on foot, then walk back to the same car park before leaving for Clonmel. Start at 10:00. Suggested walking loop is about 7.6 km / 1 h 41 min, excluding stops."
     ],
     [
       "2027-01-25",
@@ -531,17 +531,17 @@ const TRIP = {
     ],
     [
       [
-        "10:00",
+        "09:30",
         "Check out / pack the car",
         "",
-        "Check out and leave in time to park around 10:30. Exact timing depends on where you're staying; keep valuables with you.",
+        "Check out before the 10:00 city itinerary starts. Exact timing depends on where you're staying; keep valuables with you.",
         0,
         "none",
         "checkout1",
         false
       ],
       [
-        "10:30",
+        "10:00",
         "Park at Jervis Shopping Centre",
         "park-dublin",
         "Selected parking for the whole day: €15 published daily maximum, Sunday 09:30–20:00. Use the shopping centre's own car park at 125 Abbey Street Upper, not the similarly named APCOA listing. Check January tariff and signs.",
@@ -551,70 +551,60 @@ const TRIP = {
         false
       ],
       [
-        "11:00",
+        "10:29",
         "National Gallery of Ireland",
         "gallery",
-        "Free permanent collection; Sunday 11:00–17:30. About 18 minutes on foot from Jervis.",
+        "Arrive around 10:29. Stroll around Merrion Square or grab coffee until the gallery opens at 11:00; allow about 65 minutes inside. Free permanent collection; Sunday 11:00–17:30. About 19 minutes on foot from Jervis.",
         0,
         "walk",
         "a0-1",
         false
       ],
       [
-        "12:20",
+        "12:19",
         "Forbidden Planet",
         "forbidden",
-        "Free browsing; manga & comic purchases extra. About 13 min on foot. Sunday 11:00–18:00.",
+        "Free browsing; manga & comic purchases extra. About 15 min on foot. Sunday 11:00–18:00.",
         0,
         "walk",
         "a0-2",
         false
       ],
       [
-        "12:45",
-        "The Library Project",
-        "library",
-        "Art books or an exhibition if open; normal Sunday hours 12:00–18:00. Seasonal exhibition/closure notices conflict; check before visiting. About 2 min on foot.",
-        0,
-        "walk",
-        "a0-3",
-        false
-      ],
-      [
-        "13:10",
+        "12:48",
         "Sub-City Comics",
         "subcity",
-        "Free browsing; purchases extra. About 6 min on foot. Verify Sunday hours.",
+        "Free browsing; purchases extra. About 8 min on foot from Forbidden Planet. Verify Sunday hours.",
         0,
         "walk",
         "a0-4",
         false
       ],
       [
-        "13:40",
+        "13:18",
         "Lunch at Kimchi Hophouse",
         "kimchi",
-        "Allow €35–45 for two. Sunday restaurant opens at noon, about 9 min on foot. Table not booked.",
+        "Allow €35–45 for two. Sunday restaurant opens at noon, about 10 min on foot. Table not booked.",
         40,
         "walk",
         "a0-5",
         false
       ],
       [
-        "15:10",
+        "14:46",
         "Collins Barracks",
         "barracks",
-        "Free entry; Sunday 13:00–17:00. Confirm Soldiers & Chiefs access. About 26 min walk from lunch.",
+        "Free entry; Sunday 13:00–17:00. Confirm Soldiers & Chiefs access. About 28 min walk from lunch.",
         0,
         "walk",
         "a0-6",
         false
       ],
       [
-        "16:00",
+        "15:56",
         "Walk back to Jervis",
         "park-dublin",
-        "About 18–19 minutes on foot from Collins Barracks. Collect the car; parking already counted.",
+        "About 20 minutes on foot from Collins Barracks. Collect the car; parking already counted.",
         0,
         "walk",
         "return0",
@@ -2414,5 +2404,118 @@ const TRIP = {
     "cathedral-cobh",
     "deck-cobh",
     "english-market"
-  ]
+  ],
+  "v5SundaySchedule": [
+    [
+      "10:00",
+      "Check out / pack the car",
+      "",
+      "Check out and leave in time to park around 10:30. Exact timing depends on where you're staying; keep valuables with you.",
+      0,
+      "none",
+      "checkout1",
+      false
+    ],
+    [
+      "10:30",
+      "Park at Jervis Shopping Centre",
+      "park-dublin",
+      "Selected parking for the whole day: €15 published daily maximum, Sunday 09:30–20:00. Use the shopping centre's own car park at 125 Abbey Street Upper, not the similarly named APCOA listing. Check January tariff and signs.",
+      15,
+      "drive",
+      "park0",
+      false
+    ],
+    [
+      "11:00",
+      "National Gallery of Ireland",
+      "gallery",
+      "Free permanent collection; Sunday 11:00–17:30. About 18 minutes on foot from Jervis.",
+      0,
+      "walk",
+      "a0-1",
+      false
+    ],
+    [
+      "12:20",
+      "Forbidden Planet",
+      "forbidden",
+      "Free browsing; manga & comic purchases extra. About 13 min on foot. Sunday 11:00–18:00.",
+      0,
+      "walk",
+      "a0-2",
+      false
+    ],
+    [
+      "12:45",
+      "The Library Project",
+      "library",
+      "Art books or an exhibition if open; normal Sunday hours 12:00–18:00. Seasonal exhibition/closure notices conflict; check before visiting. About 2 min on foot.",
+      0,
+      "walk",
+      "a0-3",
+      false
+    ],
+    [
+      "13:10",
+      "Sub-City Comics",
+      "subcity",
+      "Free browsing; purchases extra. About 6 min on foot. Verify Sunday hours.",
+      0,
+      "walk",
+      "a0-4",
+      false
+    ],
+    [
+      "13:40",
+      "Lunch at Kimchi Hophouse",
+      "kimchi",
+      "Allow €35–45 for two. Sunday restaurant opens at noon, about 9 min on foot. Table not booked.",
+      40,
+      "walk",
+      "a0-5",
+      false
+    ],
+    [
+      "15:10",
+      "Collins Barracks",
+      "barracks",
+      "Free entry; Sunday 13:00–17:00. Confirm Soldiers & Chiefs access. About 26 min walk from lunch.",
+      0,
+      "walk",
+      "a0-6",
+      false
+    ],
+    [
+      "16:00",
+      "Walk back to Jervis",
+      "park-dublin",
+      "About 18–19 minutes on foot from Collins Barracks. Collect the car; parking already counted.",
+      0,
+      "walk",
+      "return0",
+      false
+    ],
+    [
+      "",
+      "Hobby Airsoft — only if time permits",
+      "hobby",
+      "Optional drive after collecting the car. Sunday closing is 17:00, so skip unless you can arrive comfortably before closing. Free browsing; purchases extra.",
+      0,
+      "drive",
+      "a0-7",
+      true
+    ],
+    [
+      "17:00",
+      "Drive to Clonmel",
+      "clonmel",
+      "Approximate fuel/toll allowance for the drive to Clonmel plus local driving; Saturday airport transfer counted separately. Plan on about 2–2.5 hours, plus any stops/traffic.",
+      27,
+      "drive",
+      "a0-8",
+      false
+    ]
+  ],
+  "v5SundayNotes": "Check out and park at Jervis Shopping Centre (€15 daily maximum for one car, Sunday 09:30–20:00). Leave the car there all day. Explore the city on foot, then walk back to the same car park before leaving for Clonmel. Suggested walking loop is about 7.7 km / about 1 h 43 min, excluding stops."
 };
