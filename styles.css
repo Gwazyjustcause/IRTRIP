@@ -17,3 +17,12 @@ footer{display:flex;justify-content:space-between;gap:10px;color:var(--muted);fo
 /* A readable approximate overview remains available without street tiles. */
 .map{background:#d4e5e5}.offline-label{font-size:12px;font-weight:650;color:#57765f;text-align:center;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #fff}
 @media(max-width:720px){.activity-controls .mini-button{min-width:28px;min-height:25px;padding:4px 5px}}
+
+/* Walk-first planning and estimates */
+.activity-pricing{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0 1px}
+.price-chip,.mode-chip{display:inline-flex;align-items:center;line-height:1.35;font-size:12px;padding:4px 8px;border-radius:6px;font-weight:650;white-space:nowrap}
+.price-chip{background:#e2eee3;color:#23573b}.price-chip.unset{background:#f0ede7;color:#746b5c}.mode-chip{background:#efeee9;color:#555a58}.optional-chip{color:#8e5e23;background:#fbefd9}
+.estimate-summary{margin:14px 0 12px;padding:13px;border-radius:10px;background:#edf3e9;color:#294c35}.estimate-summary>small{font-size:10px;letter-spacing:.08em;font-weight:700;display:block}.estimate-summary>strong{font-size:26px;line-height:1.25;display:block;margin:4px 0}.estimate-summary p{font-size:12px;line-height:1.5;margin:5px 0 0}
+.walking-summary{display:flex;flex-direction:column;gap:4px;margin:12px 0;padding:10px 0}.walking-summary small{line-height:1.5}
+.forecast{margin-bottom:20px}.forecast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 10px}.forecast-grid div{background:#edf3e9;border-radius:10px;padding:13px}.forecast-grid small{display:block;color:#526455}.forecast-grid strong{font-size:22px;display:block;color:#294c35;margin-top:3px}.forecast>p{font-size:13px;line-height:1.5}
+@media(max-width:500px){.forecast-grid{grid-template-columns:1fr;gap:8px}.forecast-grid div{display:flex;align-items:center;justify-content:space-between;gap:10px}.forecast-grid strong{font-size:20px;margin-top:0}.price-chip,.mode-chip{font-size:11px}}
