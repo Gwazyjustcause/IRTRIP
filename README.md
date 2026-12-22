@@ -7,9 +7,10 @@ A static, mobile-first trip planner for 23–30 January 2027. No database or acc
 Open index.html, or serve this folder with a static HTTP server. For GitHub Pages, choose **Settings → Pages → Deploy from a branch → main / (root)**. Offline caching requires HTTPS (localhost also works for development), and an initial connected load.
 
 - Edit each day, schedule and saved place; move activities up/down or between days.
-- Track expenses and edit category budgets, check off packing items, and save ideas.
+- Each activity has an editable estimate for two, a travel mode, and an optional/core budget flag. City visits use park-once walking loops and directions from the previous known stop; Dublin has two walking route links. Prices were researched in December 2026 where available, and other numbers are planning allowances; verify tariffs for January 2027.
+- The €300 budget excludes flights and rental. Itinerary estimates are separate from actual logged expenses. Track expenses and edit category budgets, check off packing items, and save ideas.
 - All personal changes stay in localStorage. Export/import JSON to share or recover edits; imports replace the current data. No cross-device live sync.
-- Map pins use approximate coordinates. Online tiles and external links require a network connection. Exact directions links search the supplied name/address.
+- Map pins use approximate coordinates. Online tiles and external links require a network connection. Directions use names/addresses; places without verified coordinates stay in the list and open in Google Maps.
 - Default dates and timings are planning suggestions. Check actual flight/rental arrangements, seasonal opening hours and bookings. No reservations were made. Public source files contain only the draft trip, not locally recorded expenses.
 
 ## Credits
