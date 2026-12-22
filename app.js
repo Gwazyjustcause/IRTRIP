@@ -46,6 +46,10 @@ function validate(raw){
 }
 let state;
 try{const saved=localStorage.getItem(KEY);state=saved?validate(JSON.parse(saved)):blankState()}catch(e){state=blankState();localOkay=false;startupNotice='Saved data could not be loaded. Export or import a backup before making changes.'}
+if(localOkay&&[['Transport',100],['Food',180],['Activities',60],['Shopping',100],['Accommodation',0],['Other',40]].every(([c,n])=>state.budget[c]===n)){
+ state.budget=Object.fromEntries(TRIP.budget);
+ try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){localOkay=false;startupNotice='Budget updated for this session; local saving is unavailable.'}
+}
 let tab='itinerary', placeFilter='All',placeQuery='',mapFilter='all',expenseFilter='All', currentMap=null, markers={}, toastTimer, editHandler=null, editingId='';
 const validTabs=['itinerary','map','saved','budget','checklist','settings'];
 const labels={itinerary:'Itinerary',map:'Map',saved:'Saved places',budget:'Budget',checklist:'Checklist',settings:'Trip settings'};
@@ -143,7 +147,7 @@ function renderBudget(){
  const exRows=ex.map(e=>'<div class="expense"><div class="left"><h3>'+esc(e.name)+'</h3><small>'+esc(e.date)+' · '+esc(e.category)+' · '+esc(e.payer)+'</small>'+(e.notes?'<p class="muted">'+esc(e.notes)+'</p>':'')+'</div><div class="right"><strong>'+money(e.amount)+'</strong><button class="icon-button" data-action="edit-expense" data-id="'+esc(e.id)+'" aria-label="Edit expense">✎</button></div></div>').join('');
  return header('Trip budget','Estimated spending for two, plus the real expenses you record.','<button class="primary" data-action="add-expense">+ Expense</button>')+
  '<div class="summary-grid"><div class="panel summary-card"><small>Planned</small><strong>'+money(total)+'</strong><p>Editable category totals</p></div><div class="panel summary-card"><small>Actual spent</small><strong>'+money(actual)+'</strong><p>'+state.expenses.length+' expense'+(state.expenses.length===1?'':'s')+'</p></div><div class="panel summary-card accent"><small>'+ (left<0?'Over budget':'Remaining')+'</small><strong>'+money(Math.abs(left))+'</strong><p>Against planned total</p></div></div>'+
- '<div class="budget-grid"><section class="panel panel-pad"><div class="card-heading"><h3>Planned by category</h3><small>Tap amount to edit</small></div>'+catRows+'<div class="notice" style="margin-top:15px">Starting estimates are placeholders, not actual booking costs. Add the rental car and flights if you want to include them.</div></section><section class="panel panel-pad"><div class="card-heading"><h3>Expense log</h3><select id="expense-filter" aria-label="Filter expenses">'+options(['All',...TRIP.expenses],expenseFilter)+'</select></div>'+(exRows||'<div class="empty">No expenses logged yet.<br>Add an expense to start tracking.</div>')+'</section></div>';
+ '<div class="budget-grid"><section class="panel panel-pad"><div class="card-heading"><h3>Planned by category</h3><small>Tap amount to edit</small></div>'+catRows+'<div class="notice" style="margin-top:15px">The €300 starting budget is for two people, excluding prepaid flights, rental cost and accommodation. Transport includes fuel, tolls and parking. Other is the emergency buffer. All amounts are editable estimates.</div></section><section class="panel panel-pad"><div class="card-heading"><h3>Expense log</h3><select id="expense-filter" aria-label="Filter expenses">'+options(['All',...TRIP.expenses],expenseFilter)+'</select></div>'+(exRows||'<div class="empty">No expenses logged yet.<br>Add an expense to start tracking.</div>')+'</section></div>';
 }
 function renderChecklist(){
  const done=state.checks.filter(c=>c.done).length,total=state.checks.length;
