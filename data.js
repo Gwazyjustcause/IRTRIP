@@ -27,21 +27,21 @@ const TRIP = {
   "days": [
     [
       "2027-01-23",
-      "Dublin adventures",
+      "Arrival in Dublin",
       "Dublin",
       "Planned",
-      "Art, books, Korean lunch and military history.",
+      "Evening flight, rental car collection and overnight stay.",
       "dublin",
-      "Park at Jervis Shopping Centre and explore entirely on foot: about 7.7 km / 1 h 31 min of walking (not including time inside attractions). Walk back to the same car park before optional Hobby Airsoft and the drive to Clonmel. Times depend on flight arrival."
+      "Arrive Saturday night, collect the rental car and stay in Dublin. Hotel/overnight parking price and exact location are not yet provided. Enter them in the schedule if they come out of the €300 budget."
     ],
     [
       "2027-01-24",
-      "Slow day in Clonmel",
-      "Clonmel",
-      "Flexible",
-      "A relaxed day to settle in and spend time together.",
-      "",
-      "Keep the whole day open. An optional short walk if the weather cooperates."
+      "Dublin adventures",
+      "Dublin",
+      "Planned",
+      "Art, manga, Korean lunch and military history; then drive to Clonmel.",
+      "dublin",
+      "Check out, try free Sunday street parking on Merrion Square East/North (verify signs and availability), and walk around Dublin. Jervis Shopping Centre is a €15 backup. Suggested loop from Merrion East is about 8.7 km / 1 h 44 min walking, excluding stops. Leave for Clonmel at the end of the day."
     ],
     [
       "2027-01-25",
@@ -106,7 +106,7 @@ const TRIP = {
       "Merrion Square West, Dublin 2, Ireland",
       53.3409,
       -6.2525,
-      "Free permanent collection; Saturday 09:15–17:30. Irish and European paintings.",
+      "Free permanent collection; Sunday 11:00–17:30. Irish and European paintings.",
       "https://www.nationalgallery.ie/visit-us/opening-hours",
       0
     ],
@@ -117,7 +117,7 @@ const TRIP = {
       "5 Crampton Quay, Dublin 2, Ireland",
       53.3458,
       -6.2626,
-      "Manga, comics, art books, figures and model kits. Saturday 09:30–19:00. Free to browse; purchases extra.",
+      "Manga, comics, art books, figures and model kits. Sunday 11:00–18:00. Free to browse; purchases extra.",
       "https://forbiddenplanet.co.uk/our-stores/dublin/",
       0
     ],
@@ -128,7 +128,7 @@ const TRIP = {
       "4 Temple Bar Street, Dublin 2, Ireland",
       53.3453,
       -6.265,
-      "Independent art, photography and visual-culture bookshop. Saturday 12:00–18:00. Free to browse; purchases extra.",
+      "Independent art, photography and visual-culture bookshop. Normal Sunday hours 12:00–18:00; site lists conflicting seasonal closure notices, so confirm January access/exhibition. Free to browse; purchases extra.",
       "https://www.thelibraryproject.ie/pages/contact",
       0
     ],
@@ -139,7 +139,7 @@ const TRIP = {
       "53 Mary Street, Dublin 1, Ireland",
       53.348,
       -6.2667,
-      "Irish independent comic shop. Verify Saturday hours before visiting. Free to browse; purchases extra.",
+      "Irish independent comic shop. Verify Sunday hours before visiting. Free to browse; purchases extra.",
       "https://www.subcitycomics.ie/pages/about-us",
       0
     ],
@@ -150,7 +150,7 @@ const TRIP = {
       "160–161 Parnell Street, Dublin 1, Ireland",
       53.3532,
       -6.2627,
-      "Korean lunch! Try bibimbap, rabokki, japchae or kimchi fried rice. Budget around €35–45 for two.",
+      "Korean lunch! Try bibimbap, rabokki, japchae or kimchi fried rice. Budget around €35–45 for two. Restaurant opens 12:00 on Sundays.",
       "https://www.kimchihophouse.ie/menus/",
       40
     ],
@@ -161,7 +161,7 @@ const TRIP = {
       "Benburb Street, Dublin 7, Ireland",
       53.3485,
       -6.2866,
-      "Free entry; Soldiers & Chiefs and decorative arts. Saturday 10:00–17:00. Call +353 1 677 7444 to check military exhibition access.",
+      "Free entry; Soldiers & Chiefs and decorative arts. Sunday 13:00–17:00. Call +353 1 677 7444 to check military exhibition access.",
       "https://www.museum.ie/en-IE/Museums/Decorative-Arts-History",
       0
     ],
@@ -172,7 +172,7 @@ const TRIP = {
       "Ballymount Retail Centre, Dublin 24, Ireland",
       53.3215,
       -6.35,
-      "Optional retail stop by car, on the way out of town. Saturday 10:00–18:00. Free to browse; purchases extra.",
+      "Optional retail stop by car, only if leaving the city early. Sunday 12:00–17:00. Free to browse; purchases extra.",
       "https://hobbyairsoft.ie/how-to-find-us",
       0
     ],
@@ -337,7 +337,7 @@ const TRIP = {
       "125 Abbey Street Upper, Dublin 1, D01 W3X5, Ireland",
       53.3486,
       -6.2663,
-      "Published daytime daily maximum €15 (standard hourly €3.30); Saturday 07:00–21:00. Check signs and January prices. Park once, then walk.",
+      "Backup if free on-street spaces are unavailable. Published daily maximum €15 (standard hourly €3.30); Sunday 09:30–20:00. Check signs and January prices.",
       "https://jervis.ie/visit/",
       15
     ],
@@ -395,130 +395,161 @@ const TRIP = {
       "€5.50 for up to 2 hours, €8 for up to 3 hours (tariff from 2 September 2026). Saturday 07:30–21:30; check signage.",
       "https://www.corkcity.ie/en/council-services/services/parking-services/i-need-a-city-centre-car-park/city-centre-car-parks/",
       8
+    ],
+    [
+      "park-merrion",
+      "Merrion Square East street parking",
+      "Travel",
+      "Around 47 Merrion Square East, Dublin 2, Ireland",
+      53.33852,
+      -6.2471,
+      "Marked on-street bays on parts of Merrion Square East and North are listed as Monday–Saturday pay-and-display, so Sunday parking can be free. Confirm the sign for the exact space (no other restrictions); no guaranteed spaces. Jervis €15 is the backup.",
+      "https://www.dublincity.ie/residential/parking-dublin-city-centre/pay-and-display-parking",
+      0
     ]
   ],
   "schedules": [
     [
       [
         "",
-        "Arrive in Dublin",
+        "Arrive in Dublin — evening",
         "airport",
-        "Collect the rental car (already booked separately). Flight timing to be added.",
+        "Collect the rental car (already booked separately). Flight arrival time to be added.",
         0,
         "none",
         "a0-0",
         false
       ],
       [
-        "09:05",
-        "Park once at Jervis",
-        "park-dublin",
-        "€15 daily maximum for one car. Leave it here all day. Times assume an early flight.",
-        15,
+        "",
+        "Drive to accommodation",
+        "",
+        "Estimated fuel allowance for the airport-to-accommodation drive. Exact hotel address and parking to be confirmed.",
+        3,
+        "drive",
+        "hotel-drive",
+        false
+      ],
+      [
+        "",
+        "Overnight in Dublin",
+        "",
+        "Enter your accommodation and overnight parking cost here if it is part of the €300 budget. If already paid separately, set the cost to €0.",
+        null,
+        "none",
+        "hotel-night",
+        false
+      ]
+    ],
+    [
+      [
+        "10:15",
+        "Check out / pack the car",
+        "",
+        "Leave luggage securely at the accommodation if possible; keep valuables with you. Exact time depends on where you're staying.",
+        0,
+        "none",
+        "checkout1",
+        false
+      ],
+      [
+        "10:40",
+        "Try free parking at Merrion Square",
+        "park-merrion",
+        "Try marked bays on Merrion Square East or North. Listed as free on Sundays; confirm the sign at your specific space, time limits and availability. If full or restricted, Jervis Shopping Centre (€15/day; Sunday 09:30–20:00) is the backup.",
+        0,
         "drive",
         "park0",
         false
       ],
       [
-        "09:30",
+        "11:00",
         "National Gallery of Ireland",
         "gallery",
-        "Free permanent collection; walk about 20 min from the car park.",
+        "Free permanent collection; Sunday 11:00–17:30. About 8 min on foot from Merrion Square East.",
         0,
         "walk",
         "a0-1",
         false
       ],
       [
-        "11:15",
+        "12:20",
         "Forbidden Planet",
         "forbidden",
-        "Free browsing; manga & comics purchases extra. About 13 min on foot.",
+        "Free browsing; manga & comic purchases extra. About 13 min on foot. Sunday 11:00–18:00.",
         0,
         "walk",
         "a0-2",
         false
       ],
       [
-        "12:00",
+        "12:45",
         "The Library Project",
         "library",
-        "Art books and photography; free browsing, opens at noon. About 2 min on foot.",
+        "Art books or an exhibition if open; normal Sunday hours 12:00–18:00. Seasonal exhibition/closure notices conflict; check before visiting. About 2 min on foot.",
         0,
         "walk",
         "a0-3",
         false
       ],
       [
-        "12:30",
+        "13:10",
         "Sub-City Comics",
         "subcity",
-        "Free browsing; purchases extra. About 6 min on foot.",
+        "Free browsing; purchases extra. About 6 min on foot. Verify Sunday hours.",
         0,
         "walk",
         "a0-4",
         false
       ],
       [
-        "13:00",
+        "13:40",
         "Lunch at Kimchi Hophouse",
         "kimchi",
-        "Allow €35–45 for two. About 9 min on foot. Table not booked.",
+        "Allow €35–45 for two. Sunday restaurant opens at noon, about 9 min on foot. Table not booked.",
         40,
         "walk",
         "a0-5",
         false
       ],
       [
-        "14:30",
+        "15:10",
         "Collins Barracks",
         "barracks",
-        "Free entry to the museum; confirm Soldiers & Chiefs access. About 25 min on foot.",
+        "Free entry; Sunday 13:00–17:00. Confirm Soldiers & Chiefs access. About 26 min walk from lunch.",
         0,
         "walk",
         "a0-6",
         false
       ],
       [
-        "16:05",
-        "Walk back to Jervis",
-        "park-dublin",
-        "About 18 min on foot. Collect car; parking already counted.",
+        "16:00",
+        "Walk back to Merrion Square",
+        "park-merrion",
+        "About 40 min on foot. Return to the exact space used; if you parked at Jervis instead, change the destination.",
         0,
         "walk",
         "return0",
         false
       ],
       [
-        "17:00",
-        "Hobby Airsoft",
+        "",
+        "Hobby Airsoft — only if leaving early",
         "hobby",
-        "Optional after returning to the car, only if time permits. Free browsing; purchases extra.",
+        "OPTIONAL: closes 17:00 on Sunday; not realistic after the full city loop. Visit only if cutting the city day short enough to arrive before closing. Free browsing; purchases extra.",
         0,
         "drive",
         "a0-7",
         true
       ],
       [
-        "18:00",
+        "17:00",
         "Drive to Clonmel",
         "clonmel",
-        "Allowance for fuel and possible tolls on today’s driving (including airport to centre). Rough estimate; adjust after refuelling.",
-        30,
+        "Approximate fuel/toll allowance for the drive to Clonmel plus local driving; Saturday airport transfer counted separately. Plan on about 2–2.5 hours, plus any stops/traffic.",
+        27,
         "drive",
         "a0-8",
-        false
-      ]
-    ],
-    [
-      [
-        "",
-        "Family time",
-        "",
-        "Keep the day open; local walk if you feel like it. No outing costs assumed.",
-        0,
-        "none",
-        "a1-0",
         false
       ]
     ],
@@ -1191,6 +1222,202 @@ const TRIP = {
       "Comic and graphic-novel shop. Optional stop if there is time.",
       "https://www.bigbangcomics.ie/",
       null
+    ]
+  ],
+  "v2Days": [
+    [
+      "2027-01-23",
+      "Dublin adventures",
+      "Dublin",
+      "Planned",
+      "Art, books, Korean lunch and military history.",
+      "dublin",
+      "Park at Jervis Shopping Centre and explore entirely on foot: about 7.7 km / 1 h 31 min of walking (not including time inside attractions). Walk back to the same car park before optional Hobby Airsoft and the drive to Clonmel. Times depend on flight arrival."
+    ],
+    [
+      "2027-01-24",
+      "Slow day in Clonmel",
+      "Clonmel",
+      "Flexible",
+      "A relaxed day to settle in and spend time together.",
+      "",
+      "Keep the whole day open. An optional short walk if the weather cooperates."
+    ]
+  ],
+  "v2Schedules": [
+    [
+      [
+        "",
+        "Arrive in Dublin",
+        "airport",
+        "Collect the rental car (already booked separately). Flight timing to be added.",
+        0,
+        "none",
+        "a0-0",
+        false
+      ],
+      [
+        "09:05",
+        "Park once at Jervis",
+        "park-dublin",
+        "€15 daily maximum for one car. Leave it here all day. Times assume an early flight.",
+        15,
+        "drive",
+        "park0",
+        false
+      ],
+      [
+        "09:30",
+        "National Gallery of Ireland",
+        "gallery",
+        "Free permanent collection; walk about 20 min from the car park.",
+        0,
+        "walk",
+        "a0-1",
+        false
+      ],
+      [
+        "11:15",
+        "Forbidden Planet",
+        "forbidden",
+        "Free browsing; manga & comics purchases extra. About 13 min on foot.",
+        0,
+        "walk",
+        "a0-2",
+        false
+      ],
+      [
+        "12:00",
+        "The Library Project",
+        "library",
+        "Art books and photography; free browsing, opens at noon. About 2 min on foot.",
+        0,
+        "walk",
+        "a0-3",
+        false
+      ],
+      [
+        "12:30",
+        "Sub-City Comics",
+        "subcity",
+        "Free browsing; purchases extra. About 6 min on foot.",
+        0,
+        "walk",
+        "a0-4",
+        false
+      ],
+      [
+        "13:00",
+        "Lunch at Kimchi Hophouse",
+        "kimchi",
+        "Allow €35–45 for two. About 9 min on foot. Table not booked.",
+        40,
+        "walk",
+        "a0-5",
+        false
+      ],
+      [
+        "14:30",
+        "Collins Barracks",
+        "barracks",
+        "Free entry to the museum; confirm Soldiers & Chiefs access. About 25 min on foot.",
+        0,
+        "walk",
+        "a0-6",
+        false
+      ],
+      [
+        "16:05",
+        "Walk back to Jervis",
+        "park-dublin",
+        "About 18 min on foot. Collect car; parking already counted.",
+        0,
+        "walk",
+        "return0",
+        false
+      ],
+      [
+        "17:00",
+        "Hobby Airsoft",
+        "hobby",
+        "Optional after returning to the car, only if time permits. Free browsing; purchases extra.",
+        0,
+        "drive",
+        "a0-7",
+        true
+      ],
+      [
+        "18:00",
+        "Drive to Clonmel",
+        "clonmel",
+        "Allowance for fuel and possible tolls on today’s driving (including airport to centre). Rough estimate; adjust after refuelling.",
+        30,
+        "drive",
+        "a0-8",
+        false
+      ]
+    ],
+    [
+      [
+        "",
+        "Family time",
+        "",
+        "Keep the day open; local walk if you feel like it. No outing costs assumed.",
+        0,
+        "none",
+        "a1-0",
+        false
+      ]
+    ]
+  ],
+  "v2PlaceValues": [
+    [
+      "gallery",
+      "Free permanent collection; Saturday 09:15–17:30. Irish and European paintings.",
+      "https://www.nationalgallery.ie/visit-us/opening-hours",
+      0
+    ],
+    [
+      "forbidden",
+      "Manga, comics, art books, figures and model kits. Saturday 09:30–19:00. Free to browse; purchases extra.",
+      "https://forbiddenplanet.co.uk/our-stores/dublin/",
+      0
+    ],
+    [
+      "library",
+      "Independent art, photography and visual-culture bookshop. Saturday 12:00–18:00. Free to browse; purchases extra.",
+      "https://www.thelibraryproject.ie/pages/contact",
+      0
+    ],
+    [
+      "subcity",
+      "Irish independent comic shop. Verify Saturday hours before visiting. Free to browse; purchases extra.",
+      "https://www.subcitycomics.ie/pages/about-us",
+      0
+    ],
+    [
+      "kimchi",
+      "Korean lunch! Try bibimbap, rabokki, japchae or kimchi fried rice. Budget around €35–45 for two.",
+      "https://www.kimchihophouse.ie/menus/",
+      40
+    ],
+    [
+      "barracks",
+      "Free entry; Soldiers & Chiefs and decorative arts. Saturday 10:00–17:00. Call +353 1 677 7444 to check military exhibition access.",
+      "https://www.museum.ie/en-IE/Museums/Decorative-Arts-History",
+      0
+    ],
+    [
+      "hobby",
+      "Optional retail stop by car, on the way out of town. Saturday 10:00–18:00. Free to browse; purchases extra.",
+      "https://hobbyairsoft.ie/how-to-find-us",
+      0
+    ],
+    [
+      "park-dublin",
+      "Published daytime daily maximum €15 (standard hourly €3.30); Saturday 07:00–21:00. Check signs and January prices. Park once, then walk.",
+      "https://jervis.ie/visit/",
+      15
     ]
   ]
 };
