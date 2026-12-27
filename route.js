@@ -17,8 +17,8 @@ function routeSave(plan,key=routeKey){state.routePlans??={};state.routePlans[key
 function routeLocations(plan){return plan.stops.map(s=>getPlace(s.placeId))}
 function routeCoordinates(plan){return routeLocations(plan).map(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)?[Number(p.lng.toFixed(6)),Number(p.lat.toFixed(6))]:null)}
 function routeSignature(plan){return JSON.stringify([plan.mode,routeCoordinates(plan)])}
-function precomputedSignature(){return JSON.stringify(['walk',presetFor('sun-walk').stops.map(([id])=>{const p=TRIP.places.find(x=>x[0]===id);return [Number(p[5].toFixed(6)),Number(p[4].toFixed(6))]})])}
-function resultForRoute(plan){const sig=routeSignature(plan);const r=routeCache[sig];if(r&&Array.isArray(r.coordinates)&&Array.isArray(r.legs))return r;return sig===precomputedSignature()?GUIDE_PRECOMPUTED:null}
+function precomputedSignature(key='sun-walk'){const p=presetFor(key);return JSON.stringify([p.mode,p.stops.map(([id])=>{const place=TRIP.places.find(x=>x[0]===id);return [Number(place[5].toFixed(6)),Number(place[4].toFixed(6))]})])}
+function resultForRoute(plan){const sig=routeSignature(plan);const r=routeCache[sig];if(r&&Array.isArray(r.coordinates)&&Array.isArray(r.legs))return r;if(sig===precomputedSignature())return GUIDE_PRECOMPUTED;for(const [key,result] of Object.entries(GUIDE_PRECOMPUTED_DRIVES))if(sig===precomputedSignature(key))return result;return null}
 function routeCacheSave(sig,result){routeCache[sig]=result;const keys=Object.keys(routeCache);while(keys.length>12)delete routeCache[keys.shift()];try{localStorage.setItem(routeCacheKey,JSON.stringify(routeCache))}catch{}}
 function routeKm(m){return (m/1000).toFixed(1)+' km'}
 function routeDuration(s){let mins=Math.round(s/60),h=Math.floor(mins/60),m=mins%60;return h?h+' h '+m+' min':m+' min'}
