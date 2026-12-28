@@ -496,7 +496,13 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-action]');if(!b)return;
  const action=b.dataset.action,id=b.dataset.id;
  if(handleRouteAction(action,b))return;
- if(action==='guide-jump'){const el=$('#guide-day-'+Number(b.dataset.index));if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(action==='guide-toggle'||action==='guide-jump'){
+  const i=Number(b.dataset.index),el=$('#guide-day-'+i);
+  if(!el)return;
+  if(guideIsMobile())guideMobileDay(i,action==='guide-jump');
+  if(action==='guide-jump'||guideMobileOpen===i)requestAnimationFrame(()=>el.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'}));
+  return;
+ }
  if(action==='guide-include'){const i=Number(b.dataset.index);if([3,5,6].includes(i)){state.dayChoices[i]=!state.dayChoices[i];change(state.dayChoices[i]?'Outing included in estimate.':'Outing moved to optional.')}return}
  if(b.dataset.day!==undefined&&['edit-day','edit-act','add-act'].includes(action)){state.selectedDay=Math.max(0,Math.min(7,Number(b.dataset.day)||0))}
  if(action==='day'){state.selectedDay=+b.dataset.index;change();return}
