@@ -11,13 +11,13 @@ const fmtDate=d=>asDate(d).toLocaleDateString('en-IE',{day:'numeric',month:'shor
 const dayNum=d=>Number(d.slice(-2));
 const shortDay=d=>asDate(d).toLocaleDateString('en-IE',{weekday:'short',timeZone:'UTC'});
 const iconCat=c=>({'Art & culture':'✳︎','History':'▥','Shopping':'◇','Food':'♨︎','Nature':'✺','Travel':'↗','Family':'♡','Other':'·'}[c]||'·');
-const blankState=(revision=9)=>({
+const blankState=(revision=10)=>({
  version:1, planRevision:revision,
- days:TRIP.days.map((day,i)=>{const d=revision===2&&i<2?TRIP.v2Days[i]:revision===3&&i===1?TRIP.v3Day:revision<5?TRIP.v4Days[i]:revision===5&&i===1?[...day.slice(0,6),TRIP.v5SundayNotes]:revision<7&&i<2?TRIP.v6FirstDays[i]:revision===7&&i<2?TRIP.v7FirstDays[i]:revision===8&&i<2?TRIP.v8FirstDays[i]:day,schedule=revision===2&&i<2?TRIP.v2Schedules[i]:revision===3&&i===1?TRIP.v3Schedule:revision<5?TRIP.v4Schedules[i]:revision===5&&i===1?TRIP.v5SundaySchedule:revision<7&&i<2?TRIP.v6FirstSchedules[i]:revision===7&&i<2?TRIP.v7FirstSchedules[i]:revision===8&&i<2?TRIP.v8FirstSchedules[i]:TRIP.schedules[i];return {date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:schedule.map((a,j)=>({id:a[6]||'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false,cost:a[4],mode:a[5],optional:Boolean(a[7])}))}}),
- places:TRIP.places.filter(p=>(revision!==2||p[0]!=='park-merrion')&&(revision>=5||!TRIP.guideNewPlaces.includes(p[0]))&&(revision<6||p[0]!=='library')&&(revision>=7||p[0]!=='premier-inn')&&(revision>=8||!['swords-council-parking','esquires-airside'].includes(p[0]))&&(revision<9||p[0]!=='swords-council-parking')).map(row=>{const p=revision===7&&row[0]==='premier-inn'?TRIP.v7Hotel:revision===8&&row[0]==='premier-inn'?TRIP.v8Hotel:row;const pre=revision===2?TRIP.v2PlaceValues.find(x=>x[0]===p[0]):revision===3?TRIP.v3PlaceValues.find(x=>x[0]===p[0]):null,old=revision<5?TRIP.v4PlaceValues.find(x=>x[0]===p[0]):null,details=pre||old;return {id:p[0],name:p[1],category:p[2],address:p[3],lat:old?old[4]:p[4],lng:old?old[5]:p[5],notes:details?details[1]:p[6],url:details?details[2]:p[7],estimate:details?details[3]:p[8]}}),
+ days:TRIP.days.map((day,i)=>{const d=revision===2&&i<2?TRIP.v2Days[i]:revision===3&&i===1?TRIP.v3Day:revision<5?TRIP.v4Days[i]:revision===5&&i===1?[...day.slice(0,6),TRIP.v5SundayNotes]:revision<7&&i<2?TRIP.v6FirstDays[i]:revision===7&&i<2?TRIP.v7FirstDays[i]:revision===8&&i<2?TRIP.v8FirstDays[i]:revision<10&&i>=2&&i<=6?TRIP.v9MidDays[i-2]:day,schedule=revision===2&&i<2?TRIP.v2Schedules[i]:revision===3&&i===1?TRIP.v3Schedule:revision<5?TRIP.v4Schedules[i]:revision===5&&i===1?TRIP.v5SundaySchedule:revision<7&&i<2?TRIP.v6FirstSchedules[i]:revision===7&&i<2?TRIP.v7FirstSchedules[i]:revision===8&&i<2?TRIP.v8FirstSchedules[i]:revision<10&&i>=2&&i<=6?TRIP.v9MidSchedules[i-2]:TRIP.schedules[i];return {date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:schedule.map((a,j)=>({id:a[6]||'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false,cost:a[4],mode:a[5],optional:Boolean(a[7])}))}}),
+ places:TRIP.places.filter(p=>(revision!==2||p[0]!=='park-merrion')&&(revision>=5||!TRIP.guideNewPlaces.includes(p[0]))&&(revision<6||p[0]!=='library')&&(revision>=7||p[0]!=='premier-inn')&&(revision>=8||!['swords-council-parking','esquires-airside'].includes(p[0]))&&(revision<9||p[0]!=='swords-council-parking')).map(row=>{const p=revision===7&&row[0]==='premier-inn'?TRIP.v7Hotel:revision===8&&row[0]==='premier-inn'?TRIP.v8Hotel:revision<10&&row[0]==='mahon'?TRIP.v9Mahon:row;const pre=revision===2?TRIP.v2PlaceValues.find(x=>x[0]===p[0]):revision===3?TRIP.v3PlaceValues.find(x=>x[0]===p[0]):null,old=revision<5?TRIP.v4PlaceValues.find(x=>x[0]===p[0]):null,details=pre||old;return {id:p[0],name:p[1],category:p[2],address:p[3],lat:old?old[4]:p[4],lng:old?old[5]:p[5],notes:details?details[1]:p[6],url:details?details[2]:p[7],estimate:details?details[3]:p[8]}}),
  checks:TRIP.checklist.map((c,i)=>({id:'c'+i,group:c[0],text:c[1],done:false})),
  budget:Object.fromEntries(TRIP.budget),
- expenses:[], selectedDay:0,dayChoices:[...GUIDE_DEFAULT_CHOICES],routePlans:{}
+ expenses:[], selectedDay:0,dayChoices:revision<10?[true,true,false,false,false,false,false,true]:[...GUIDE_DEFAULT_CHOICES],routePlans:{}
 });
 let localOkay=true, startupNotice='';
 function validate(raw){
@@ -44,16 +44,17 @@ function validate(raw){
  const expenses=list(raw.expenses,1000).map(e=>({id:unique(e.id),name:str(e.name,180),category:opt(e.category,TRIP.expenses),amount:num(e.amount),date:str(e.date,10),payer:opt(e.payer,TRIP.people),notes:str(e.notes,1000)}));
  const dayChoices=Array.isArray(raw.dayChoices)&&raw.dayChoices.length===8?raw.dayChoices.map((x,i)=>i<2||i===7?true:Boolean(x)):[...GUIDE_DEFAULT_CHOICES];
  const routePlans={};for(const preset of GUIDE_PRESETS){const p=raw.routePlans?.[preset.key];if(!p||!Array.isArray(p.stops)||p.stops.length>25||!['walk','drive'].includes(p.mode)||typeof p.start!=='string'||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(p.start))continue;routePlans[preset.key]={mode:p.mode,start:p.start,stops:p.stops.filter(s=>s&&placeIds.has(s.placeId)&&Number.isFinite(s.dwell)&&s.dwell>=0&&s.dwell<=600).map(s=>({placeId:s.placeId,dwell:Math.round(s.dwell)}))}}
- return upgradePlan({version:1,planRevision:raw.planRevision===9?9:raw.planRevision===8?8:raw.planRevision===7?7:raw.planRevision===6?6:raw.planRevision===5?5:raw.planRevision===4?4:raw.planRevision===3?3:raw.planRevision===2?2:1,days,places,checks,budget,expenses,dayChoices,routePlans,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))});
+ return upgradePlan({version:1,planRevision:raw.planRevision===10?10:raw.planRevision===9?9:raw.planRevision===8?8:raw.planRevision===7?7:raw.planRevision===6?6:raw.planRevision===5?5:raw.planRevision===4?4:raw.planRevision===3?3:raw.planRevision===2?2:1,days,places,checks,budget,expenses,dayChoices,routePlans,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))});
 }
 function upgradePlan(s){
- if(s.planRevision===9)return s;
- if(s.planRevision===8)return upgradePaidParking(s);
- if(s.planRevision===7)return upgradePaidParking(upgradeParking(s));
- if(s.planRevision===6)return upgradePaidParking(upgradeParking(upgradeHotel(s)));
- if(s.planRevision===5)return upgradePaidParking(upgradeParking(upgradeHotel(upgradeDublin(s))));
- if(s.planRevision===4)return upgradePaidParking(upgradeParking(upgradeHotel(upgradeDublin(upgradeGuide(s)))));
- if(s.planRevision===3)return upgradePaidParking(upgradeParking(upgradeHotel(upgradeDublin(upgradeGuide(upgradeJervis(s))))));
+ if(s.planRevision===10)return s;
+ if(s.planRevision===9)return upgradeWeek(s);
+ if(s.planRevision===8)return upgradeWeek(upgradePaidParking(s));
+ if(s.planRevision===7)return upgradeWeek(upgradePaidParking(upgradeParking(s)));
+ if(s.planRevision===6)return upgradeWeek(upgradePaidParking(upgradeParking(upgradeHotel(s))));
+ if(s.planRevision===5)return upgradeWeek(upgradePaidParking(upgradeParking(upgradeHotel(upgradeDublin(s)))));
+ if(s.planRevision===4)return upgradeWeek(upgradePaidParking(upgradeParking(upgradeHotel(upgradeDublin(upgradeGuide(s))))));
+ if(s.planRevision===3)return upgradeWeek(upgradePaidParking(upgradeParking(upgradeHotel(upgradeDublin(upgradeGuide(upgradeJervis(s)))))));
  if(s.planRevision===1){
  const fresh=blankState(2);
  for(const p of fresh.places){
@@ -76,7 +77,7 @@ function upgradePlan(s){
  });
  s.planRevision=2;
  }
- return upgradePaidParking(upgradeParking(upgradeHotel(upgradeDublin(upgradeGuide(upgradeJervis(upgradeSunday(s)))))));
+ return upgradeWeek(upgradePaidParking(upgradeParking(upgradeHotel(upgradeDublin(upgradeGuide(upgradeJervis(upgradeSunday(s))))))));
 }
 function upgradeSunday(s){
  const old=blankState(2),fresh=blankState(3),oActs=old.days.slice(0,2).flatMap(d=>d.activities);
@@ -270,6 +271,34 @@ function upgradePaidParking(s){
  else if(hotel&&![...s.places,...s.days.flatMap(d=>d.activities),...s.checks,...s.expenses].some(a=>a.id===next.id))day.activities.push({...next});
  if(!s.days.some(d=>d.activities.some(a=>a.placeId==='swords-council-parking'))&&!Object.values(s.routePlans??{}).some(p=>p.stops.some(a=>a.placeId==='swords-council-parking')))s.places=s.places.filter(p=>p.id!=='swords-council-parking');
  s.planRevision=9;return s;
+}
+function upgradeWeek(s){
+ const old=blankState(9),fresh=blankState(10),priorDays=s.days.slice();
+ const used=new Set([...s.places,...s.days.flatMap(d=>d.activities),...s.checks,...s.expenses].map(x=>x.id));
+ const mahon=s.places.find(p=>p.id==='mahon'),beforeMahon=old.places.find(p=>p.id==='mahon'),afterMahon=fresh.places.find(p=>p.id==='mahon');
+ if(mahon)for(const k of ['name','address','lat','lng','notes','url'])if(mahon[k]===beforeMahon[k])mahon[k]=afterMahon[k];
+ const mapping={3:2,5:6,6:4};
+ for(const [to,from] of Object.entries(mapping)){
+  const i=Number(to),prev=priorDays[from],before=old.days[from],after=fresh.days[i];
+  const day={...after,activities:[]};
+  // Move personal edits and completion flags with the outing rather than the old calendar date.
+  for(const a of after.activities){
+   const b=before.activities.find(x=>x.id===a.id),c=prev.activities.find(x=>x.id===a.id);
+   if(b&&c){const next={...c};for(const k of ['title','time','placeId','notes','cost','mode','optional'])if(next[k]===b[k])next[k]=a[k];day.activities.push(next)}
+   else if(!b&&!used.has(a.id)&&(!a.placeId||s.places.some(p=>p.id===a.placeId))){day.activities.push({...a});used.add(a.id)}
+  }
+  for(const c of prev.activities)if(!before.activities.some(a=>a.id===c.id))day.activities.push(c);
+  s.days[i]=day;
+ }
+ for(const i of [2,4]){
+   const day={...fresh.days[i],activities:fresh.days[i].activities.filter(a=>!used.has(a.id)&&(!a.placeId||s.places.some(p=>p.id===a.placeId)))};
+   const source=i===2?3:5;
+   for(const a of priorDays[source].activities)if(!old.days[source].activities.some(x=>x.id===a.id))day.activities.push({...a,optional:true});
+   s.days[i]=day;
+ }
+ if(s.days[7].summary==='Pack, return the rental car and fly home.')s.days[7].summary=fresh.days[7].summary;
+ s.dayChoices=[...GUIDE_DEFAULT_CHOICES];
+ s.planRevision=10;return s;
 }
 let state;
 try{const saved=localStorage.getItem(KEY);state=saved?validate(JSON.parse(saved)):blankState()}catch(e){state=blankState();localOkay=false;startupNotice='Saved data could not be loaded. Export or import a backup before making changes.'}
@@ -468,7 +497,7 @@ document.addEventListener('click',e=>{
  const action=b.dataset.action,id=b.dataset.id;
  if(handleRouteAction(action,b))return;
  if(action==='guide-jump'){const el=$('#guide-day-'+Number(b.dataset.index));if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
- if(action==='guide-include'){const i=Number(b.dataset.index);if(i>=2&&i<=6){state.dayChoices[i]=!state.dayChoices[i];change(state.dayChoices[i]?'Outing included in estimate.':'Outing moved to optional.')}return}
+ if(action==='guide-include'){const i=Number(b.dataset.index);if([3,5,6].includes(i)){state.dayChoices[i]=!state.dayChoices[i];change(state.dayChoices[i]?'Outing included in estimate.':'Outing moved to optional.')}return}
  if(b.dataset.day!==undefined&&['edit-day','edit-act','add-act'].includes(action)){state.selectedDay=Math.max(0,Math.min(7,Number(b.dataset.day)||0))}
  if(action==='day'){state.selectedDay=+b.dataset.index;change();return}
  if(action==='edit-day')return editDay();
@@ -499,7 +528,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='place-search'){placeQuery=e.target.value;$('#places-list').innerHTML=placeCards();$('#place-count').textContent=applyPlaceFilter().length+' places'}
 });
 document.addEventListener('change',e=>{
- if(e.target.id==='route-day'){const p=GUIDE_PRESETS.find(p=>p.day===Number(e.target.value));if(p)routeOpen(p.key);return}
+ if(e.target.id==='route-day'){const p=GUIDE_PRESETS.find(p=>!p.archived&&p.day===Number(e.target.value));if(p)routeOpen(p.key);return}
  if(e.target.id==='route-section'){routeOpen(e.target.value);return}
  if(e.target.id==='route-start'){if(e.target.value)routeEdit(p=>p.start=e.target.value);return}
  if(e.target.dataset.routeDwell!==undefined){routeSetDwell(Number(e.target.dataset.routeDwell),e.target.value);return}

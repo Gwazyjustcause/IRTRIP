@@ -45,55 +45,55 @@ const TRIP = {
     ],
     [
       "2027-01-25",
-      "Medieval Kilkenny",
-      "Kilkenny",
-      "Idea",
-      "Castle grounds, historic streets and Irish craft.",
-      "kilkenny",
-      "Suggested outing; swap with a family day if needed. About 103 km / 1 h 31 min round-trip driving (city centres). Park at St Canice’s, walk all day and return to the same car park."
+      "Family day in Clonmel",
+      "Clonmel",
+      "Planned",
+      "Rest after your Dublin day and spend time with family.",
+      "",
+      "No sightseeing or driving scheduled. Eat at home; keep the whole day flexible."
     ],
     [
       "2027-01-26",
-      "Clonmel at a slower pace",
-      "Clonmel",
-      "Idea",
-      "Local history, contemporary art and a riverside walk before family time.",
-      "",
-      "Optional half-day local outing. Start at the museum, walk to the arts centre and Old Bridge, then spend time with family. If galleries are closed, take the riverside walk only (weather permitting)."
+      "Medieval Kilkenny",
+      "Kilkenny",
+      "Planned",
+      "Castle grounds, medieval streets, Irish art and a relaxed lunch.",
+      "kilkenny",
+      "Tuesday day trip. Approximately 101 km / 1 h 26 min round-trip driving from central Clonmel, excluding stops. Park at St Canice’s and walk around town. Castle interior is optional (€16 for two at published 2026 rates); grounds are free."
     ],
     [
       "2027-01-27",
-      "Mountains & the coast",
-      "Mahon Falls / Dungarvan",
-      "Idea",
-      "Waterfalls, green hills, wild sea and harbour views.",
-      "coast",
-      "Weather-dependent. Avoid exposed walks and mountain roads in poor visibility, ice or high winds. About 120 km / 2 h 14 min round-trip driving. Drive between Mahon Falls and Dungarvan; park once in Dungarvan and walk around its harbour."
+      "Another day at home",
+      "Clonmel",
+      "Planned",
+      "Family time, a slower day and a break before Cobh and Cork.",
+      "",
+      "No sightseeing or driving scheduled. Enjoy family time and keep plans flexible."
     ],
     [
       "2027-01-28",
-      "Waterford or a home day",
-      "Waterford",
-      "Idea",
-      "Viking history, museum collections and the waterfront.",
+      "Cobh & Cork",
+      "Cobh / Cork",
+      "Planned",
+      "Colourful hillside houses, cathedral, waterfront and food in Cork.",
       "",
-      "A good rainy-day option. About 105 km / 1 h 52 min round-trip driving. Park at Park Road; walk to the Viking Triangle, lunch and waterfront, then back to the car."
+      "Thursday day trip. Approximately 229 km / 2 h 46 min total driving, excluding stops. Park at Five Foot Way in Cobh and North Main Street in Cork. Titanic Experience (€26 for two) is an optional extra."
     ],
     [
       "2027-01-29",
-      "Cobh & Cork (optional)",
-      "Cobh / Cork",
-      "Idea",
-      "Colourful streets, maritime history and a city lunch.",
-      "",
-      "Optional longer road trip. About 223 km / 2 h 44 min round trip via Cork. Alternatively, keep the day for family. Allow time to pack. This whole outing is optional; park once in Cobh and, only if visiting Cork, once in Cork."
+      "Comeragh Mountains",
+      "Mahon Falls / Dungarvan",
+      "Flexible",
+      "A short waterfall walk, mountain scenery and a possible harbour lunch.",
+      "coast",
+      "Optional Friday outing only if weather, roads and trails are safe. Park at the official Mahon Falls trailhead. Short 2.5 km return walk, about 40 minutes. Head to Dungarvan afterwards for lunch or return to Clonmel early. The full loop is about 99 km / 1 h 37 min driving excluding stops. No exposed mountain hiking in poor conditions; use the day to rest and pack if weather is bad."
     ],
     [
       "2027-01-30",
       "Homeward bound",
       "Dublin Airport",
       "Planned",
-      "Pack, return the rental car and fly home.",
+      "Pack, drive to Dublin Airport, return the rental car and fly home.",
       "",
       "Return timing depends on your flight and rental-car return arrangements. Add a generous buffer for the drive, refuelling and airport procedures."
     ]
@@ -233,13 +233,13 @@ const TRIP = {
     ],
     [
       "mahon",
-      "Mahon Falls",
+      "Mahon Falls Car Park & waterfall walk",
       "Nature",
-      "Mahon Falls, Comeragh Mountains, County Waterford, Ireland",
-      52.2302,
-      -7.54,
-      "Scenic mountain walk. Weather-dependent; do not travel if roads or trails are unsafe.",
-      "",
+      "Mahon Falls Car Park, Comeragh Mountains, County Waterford, Ireland",
+      52.22379,
+      -7.54121,
+      "Official trailhead coordinates. Easy 2.5 km return walk, about 40 minutes in suitable conditions. Winter access and weather dependent.",
+      "https://visitwaterford.com/activities/mahon-valley-and-mahon-falls-loop",
       0
     ],
     [
@@ -392,7 +392,7 @@ const TRIP = {
       "North Main Street, Cork, Ireland",
       51.90100709,
       -8.4777034,
-      "€5.50 for up to 2 hours, €8 for up to 3 hours (tariff from 2 September 2026). Saturday 07:30–21:30; check signage.",
+      "€5.50 for up to 2 hours, €8 for up to 3 hours (tariff from 2 September 2026). Monday–Saturday 07:30–21:30; check signage.",
       "https://www.corkcity.ie/en/council-services/services/parking-services/i-need-a-city-centre-car-park/city-centre-car-parks/",
       8
     ],
@@ -696,10 +696,22 @@ const TRIP = {
     ],
     [
       [
+        "",
+        "Home with family",
+        "clonmel",
+        "Sleep in, relax, eat with family and enjoy a day off.",
+        0,
+        "none",
+        "family-monday",
+        false
+      ]
+    ],
+    [
+      [
         "09:00",
         "Drive to Kilkenny",
         "park-kilkenny",
-        "Estimated round-trip fuel allowance for the day (about 103 km).",
+        "Estimated round-trip fuel allowance for the day (about 101 km; allow 45–60 minutes each way).",
         13,
         "drive",
         "drive2",
@@ -717,20 +729,30 @@ const TRIP = {
       ],
       [
         "10:30",
-        "Kilkenny Castle",
+        "Kilkenny Castle & parklands",
         "kilkenny",
-        "Grounds are free. Visit the self-guided interior for €8/adult if desired.",
-        16,
+        "Free grounds and gardens; January park closes 16:30. Choose the paid castle interior if you want to explore inside.",
+        0,
         "walk",
         "a2-0",
         false
       ],
       [
+        "11:00",
+        "Castle interior — optional",
+        "kilkenny",
+        "Self-guided admission €8 per adult at published 2026 rate (€16 for two). Winter hours 09:30–17:00; confirm January prices.",
+        16,
+        "none",
+        "castle-interior",
+        true
+      ],
+      [
         "12:30",
         "Lunch in Kilkenny",
         "",
-        "Budget €15 for two for snacks or a light lunch; pack lunch to save.",
-        15,
+        "Allow €25 for two for a casual lunch; exact restaurant and menus to choose later. Pack lunch if you want to save.",
+        25,
         "walk",
         "a2-1",
         false
@@ -778,197 +800,13 @@ const TRIP = {
     ],
     [
       [
-        "11:00",
-        "Tipperary Museum of Hidden History",
-        "museum-clonmel",
-        "Free admission. Spend about 45–60 minutes discovering the county's local history.",
-        0,
-        "walk",
-        "local-museum",
-        false
-      ],
-      [
-        "12:00",
-        "South Tipperary Arts Centre",
-        "arts-clonmel",
-        "Check the exhibition programme. Spend 30–45 minutes here if open; no admission allowance assumed.",
-        0,
-        "walk",
-        "local-art",
-        false
-      ],
-      [
-        "13:00",
-        "Old Bridge & River Suir",
-        "bridge-clonmel",
-        "Take a short riverside walk and photographs; only if weather and path conditions are suitable.",
-        0,
-        "walk",
-        "local-bridge",
-        false
-      ],
-      [
-        "14:00",
-        "Lunch and family time",
         "",
-        "Eat with family and keep the afternoon free.",
-        0,
-        "none",
-        "a3-0",
-        false
-      ]
-    ],
-    [
-      [
-        "09:00",
-        "Drive to Mahon Falls",
-        "mahon",
-        "Estimate for fuel for the whole day (about 120 km). Weather-dependent.",
-        14,
-        "drive",
-        "drive4",
-        false
-      ],
-      [
-        "10:00",
-        "Mahon Falls",
-        "mahon",
-        "Free walk; only if conditions and access are safe.",
-        0,
-        "walk",
-        "a4-0",
-        false
-      ],
-      [
-        "12:15",
-        "Drive to Dungarvan & park",
-        "park-dungarvan",
-        "Single harbour-side parking spot; budget €3, check local signs.",
-        3,
-        "drive",
-        "park4",
-        false
-      ],
-      [
-        "12:30",
-        "Lunch in Dungarvan",
-        "dungarvan",
-        "Allow €15 for two for a snack/light lunch, or pack food.",
-        15,
-        "walk",
-        "a4-1",
-        false
-      ],
-      [
-        "14:00",
-        "Harbour & photography",
-        "dungarvan",
-        "Walk around the harbour; free.",
-        0,
-        "walk",
-        "a4-2",
-        false
-      ],
-      [
-        "15:15",
-        "Walk back to the car",
-        "park-dungarvan",
-        "Parking already counted.",
-        0,
-        "walk",
-        "return4",
-        false
-      ],
-      [
-        "15:30",
-        "Return to Clonmel",
+        "Home with family",
         "clonmel",
-        "Round-trip fuel already counted.",
+        "A full rest day before Thursday’s longer drive.",
         0,
-        "drive",
-        "home4",
-        false
-      ]
-    ],
-    [
-      [
-        "09:00",
-        "Drive to Waterford",
-        "park-waterford",
-        "Estimated round-trip fuel (about 105 km).",
-        13,
-        "drive",
-        "drive5",
-        false
-      ],
-      [
-        "10:15",
-        "Park on Park Road",
-        "park-waterford",
-        "Published €3.50/day for one car; bring coins.",
-        3.5,
         "none",
-        "park5",
-        false
-      ],
-      [
-        "10:30",
-        "Viking Triangle",
-        "medieval",
-        "Explore historic streets for free.",
-        0,
-        "walk",
-        "a5-0",
-        false
-      ],
-      [
-        "11:00",
-        "Medieval Museum",
-        "medieval",
-        "Optional rainy-day museum; €10 per adult.",
-        20,
-        "none",
-        "museum5",
-        true
-      ],
-      [
-        "12:30",
-        "Lunch & Waterford waterfront",
-        "",
-        "Budget €15 for two for snacks/light lunch, or pack food.",
-        15,
-        "walk",
-        "a5-1",
-        false
-      ],
-      [
-        "14:00",
-        "Waterford Gallery of Art",
-        "waterford-art",
-        "Free ‘Perspectives of the City’ exhibition (scheduled through 30 January 2027); Thursday 10:00–17:00.",
-        0,
-        "walk",
-        "art5",
-        false
-      ],
-      [
-        "15:00",
-        "Walk back to the car",
-        "park-waterford",
-        "Parking already counted.",
-        0,
-        "walk",
-        "return5",
-        false
-      ],
-      [
-        "15:30",
-        "Return to Clonmel",
-        "clonmel",
-        "Round-trip fuel already counted.",
-        0,
-        "drive",
-        "home5",
+        "family-wednesday",
         false
       ]
     ],
@@ -977,7 +815,7 @@ const TRIP = {
         "08:30",
         "Drive to Cobh",
         "park-cobh",
-        "Optional day. Whole-day round-trip fuel allowance (about 223 km including Cork).",
+        "Whole-day fuel estimate (about 229 km including Cork); allow up to 1 h 45 min to Cobh with parking.",
         26,
         "drive",
         "drive6",
@@ -1037,7 +875,7 @@ const TRIP = {
         "12:45",
         "Walk back to the car",
         "park-cobh",
-        "Free parking, then drive to Cork or home.",
+        "Walk back to Five Foot Way. Free parking; drive to Cork for lunch.",
         0,
         "walk",
         "return6",
@@ -1047,7 +885,7 @@ const TRIP = {
         "13:30",
         "Drive to Cork & park",
         "park-cork",
-        "Optional Cork extension. Budget €8 for up to 3 hours.",
+        "Allow about 30–40 minutes driving from Cobh. North Main Street Car Park: €8 for up to 3 hours (2026 tariff).",
         8,
         "drive",
         "park6c",
@@ -1057,10 +895,20 @@ const TRIP = {
         "14:00",
         "Lunch at the English Market",
         "english-market",
-        "Browse the covered market and have a light lunch for two. Friday open until 18:00.",
-        15,
+        "Browse the covered market and have lunch. Thursday 08:00–18:00; allow €25 for two for casual food, not a confirmed menu price.",
+        25,
         "walk",
         "a6-2",
+        false
+      ],
+      [
+        "15:00",
+        "Cork city centre stroll",
+        "",
+        "Explore Oliver Plunkett Street and nearby independent shops on foot; free browsing.",
+        0,
+        "walk",
+        "cork-stroll",
         false
       ],
       [
@@ -1081,6 +929,78 @@ const TRIP = {
         0,
         "drive",
         "home6",
+        false
+      ]
+    ],
+    [
+      [
+        "09:00",
+        "Drive to Mahon Falls",
+        "mahon",
+        "Whole-day driving fuel allowance (about 99 km including Dungarvan). Check weather and road access before departing.",
+        14,
+        "drive",
+        "drive4",
+        false
+      ],
+      [
+        "10:00",
+        "Mahon Falls",
+        "mahon",
+        "From the marked car park, the signed short out-and-back waterfall walk is roughly 2.5 km / 40 minutes. Free walk. Turn back if paths are icy, flooded or exposed to unsafe conditions.",
+        0,
+        "walk",
+        "a4-0",
+        false
+      ],
+      [
+        "12:15",
+        "Drive to Dungarvan & park",
+        "park-dungarvan",
+        "Single harbour-side parking spot; budget €3, check local signs.",
+        3,
+        "drive",
+        "park4",
+        false
+      ],
+      [
+        "12:30",
+        "Lunch in Dungarvan",
+        "dungarvan",
+        "Budget €15 for two for a snack/light lunch, or pack food from home to save €15.",
+        15,
+        "walk",
+        "a4-1",
+        false
+      ],
+      [
+        "14:00",
+        "Harbour & photography",
+        "dungarvan",
+        "Walk around the harbour; free.",
+        0,
+        "walk",
+        "a4-2",
+        false
+      ],
+      [
+        "15:15",
+        "Walk back to the car",
+        "park-dungarvan",
+        "Parking already counted.",
+        0,
+        "walk",
+        "return4",
+        false
+      ],
+      [
+        "15:30",
+        "Return to Clonmel",
+        "clonmel",
+        "Round-trip fuel already counted.",
+        0,
+        "drive",
+        "home4",
         false
       ]
     ],
@@ -3150,5 +3070,455 @@ const TRIP = {
     "Hotel room paid separately, outside the €300 trip budget. On-site overnight guest parking €15 as a fallback. Try a legal council pay-and-display bay in Swords first, if signs permit overnight parking.",
     "https://www.premierinn.com/gb/en/hotels/republic-of-ireland/dublin/swords/dublin-airport.html",
     null
+  ],
+  "v9MidDays": [
+    [
+      "2027-01-25",
+      "Medieval Kilkenny",
+      "Kilkenny",
+      "Idea",
+      "Castle grounds, historic streets and Irish craft.",
+      "kilkenny",
+      "Suggested outing; swap with a family day if needed. About 103 km / 1 h 31 min round-trip driving (city centres). Park at St Canice’s, walk all day and return to the same car park."
+    ],
+    [
+      "2027-01-26",
+      "Clonmel at a slower pace",
+      "Clonmel",
+      "Idea",
+      "Local history, contemporary art and a riverside walk before family time.",
+      "",
+      "Optional half-day local outing. Start at the museum, walk to the arts centre and Old Bridge, then spend time with family. If galleries are closed, take the riverside walk only (weather permitting)."
+    ],
+    [
+      "2027-01-27",
+      "Mountains & the coast",
+      "Mahon Falls / Dungarvan",
+      "Idea",
+      "Waterfalls, green hills, wild sea and harbour views.",
+      "coast",
+      "Weather-dependent. Avoid exposed walks and mountain roads in poor visibility, ice or high winds. About 120 km / 2 h 14 min round-trip driving. Drive between Mahon Falls and Dungarvan; park once in Dungarvan and walk around its harbour."
+    ],
+    [
+      "2027-01-28",
+      "Waterford or a home day",
+      "Waterford",
+      "Idea",
+      "Viking history, museum collections and the waterfront.",
+      "",
+      "A good rainy-day option. About 105 km / 1 h 52 min round-trip driving. Park at Park Road; walk to the Viking Triangle, lunch and waterfront, then back to the car."
+    ],
+    [
+      "2027-01-29",
+      "Cobh & Cork (optional)",
+      "Cobh / Cork",
+      "Idea",
+      "Colourful streets, maritime history and a city lunch.",
+      "",
+      "Optional longer road trip. About 223 km / 2 h 44 min round trip via Cork. Alternatively, keep the day for family. Allow time to pack. This whole outing is optional; park once in Cobh and, only if visiting Cork, once in Cork."
+    ]
+  ],
+  "v9MidSchedules": [
+    [
+      [
+        "09:00",
+        "Drive to Kilkenny",
+        "park-kilkenny",
+        "Estimated round-trip fuel allowance for the day (about 103 km).",
+        13,
+        "drive",
+        "drive2",
+        false
+      ],
+      [
+        "10:15",
+        "Park at St Canice’s",
+        "park-kilkenny",
+        "€3 daily maximum. Leave the car here for the whole visit.",
+        3,
+        "none",
+        "park2",
+        false
+      ],
+      [
+        "10:30",
+        "Kilkenny Castle",
+        "kilkenny",
+        "Grounds are free. Visit the self-guided interior for €8/adult if desired.",
+        16,
+        "walk",
+        "a2-0",
+        false
+      ],
+      [
+        "12:30",
+        "Lunch in Kilkenny",
+        "",
+        "Budget €15 for two for snacks or a light lunch; pack lunch to save.",
+        15,
+        "walk",
+        "a2-1",
+        false
+      ],
+      [
+        "14:00",
+        "Irish art & design",
+        "design",
+        "Browse the Castle Yard and medieval streets. Purchases extra.",
+        0,
+        "walk",
+        "a2-2",
+        false
+      ],
+      [
+        "14:45",
+        "Black Abbey & medieval streets",
+        "abbey",
+        "See the medieval Dominican church and its stained-glass windows if open; walk back towards St Canice’s parking.",
+        0,
+        "walk",
+        "abbey2",
+        false
+      ],
+      [
+        "15:30",
+        "Walk back to the car",
+        "park-kilkenny",
+        "Parking already counted. Drive home when ready.",
+        0,
+        "walk",
+        "return2",
+        false
+      ],
+      [
+        "16:00",
+        "Return to Clonmel",
+        "clonmel",
+        "Round-trip fuel already counted.",
+        0,
+        "drive",
+        "home2",
+        false
+      ]
+    ],
+    [
+      [
+        "11:00",
+        "Tipperary Museum of Hidden History",
+        "museum-clonmel",
+        "Free admission. Spend about 45–60 minutes discovering the county's local history.",
+        0,
+        "walk",
+        "local-museum",
+        false
+      ],
+      [
+        "12:00",
+        "South Tipperary Arts Centre",
+        "arts-clonmel",
+        "Check the exhibition programme. Spend 30–45 minutes here if open; no admission allowance assumed.",
+        0,
+        "walk",
+        "local-art",
+        false
+      ],
+      [
+        "13:00",
+        "Old Bridge & River Suir",
+        "bridge-clonmel",
+        "Take a short riverside walk and photographs; only if weather and path conditions are suitable.",
+        0,
+        "walk",
+        "local-bridge",
+        false
+      ],
+      [
+        "14:00",
+        "Lunch and family time",
+        "",
+        "Eat with family and keep the afternoon free.",
+        0,
+        "none",
+        "a3-0",
+        false
+      ]
+    ],
+    [
+      [
+        "09:00",
+        "Drive to Mahon Falls",
+        "mahon",
+        "Estimate for fuel for the whole day (about 120 km). Weather-dependent.",
+        14,
+        "drive",
+        "drive4",
+        false
+      ],
+      [
+        "10:00",
+        "Mahon Falls",
+        "mahon",
+        "Free walk; only if conditions and access are safe.",
+        0,
+        "walk",
+        "a4-0",
+        false
+      ],
+      [
+        "12:15",
+        "Drive to Dungarvan & park",
+        "park-dungarvan",
+        "Single harbour-side parking spot; budget €3, check local signs.",
+        3,
+        "drive",
+        "park4",
+        false
+      ],
+      [
+        "12:30",
+        "Lunch in Dungarvan",
+        "dungarvan",
+        "Allow €15 for two for a snack/light lunch, or pack food.",
+        15,
+        "walk",
+        "a4-1",
+        false
+      ],
+      [
+        "14:00",
+        "Harbour & photography",
+        "dungarvan",
+        "Walk around the harbour; free.",
+        0,
+        "walk",
+        "a4-2",
+        false
+      ],
+      [
+        "15:15",
+        "Walk back to the car",
+        "park-dungarvan",
+        "Parking already counted.",
+        0,
+        "walk",
+        "return4",
+        false
+      ],
+      [
+        "15:30",
+        "Return to Clonmel",
+        "clonmel",
+        "Round-trip fuel already counted.",
+        0,
+        "drive",
+        "home4",
+        false
+      ]
+    ],
+    [
+      [
+        "09:00",
+        "Drive to Waterford",
+        "park-waterford",
+        "Estimated round-trip fuel (about 105 km).",
+        13,
+        "drive",
+        "drive5",
+        false
+      ],
+      [
+        "10:15",
+        "Park on Park Road",
+        "park-waterford",
+        "Published €3.50/day for one car; bring coins.",
+        3.5,
+        "none",
+        "park5",
+        false
+      ],
+      [
+        "10:30",
+        "Viking Triangle",
+        "medieval",
+        "Explore historic streets for free.",
+        0,
+        "walk",
+        "a5-0",
+        false
+      ],
+      [
+        "11:00",
+        "Medieval Museum",
+        "medieval",
+        "Optional rainy-day museum; €10 per adult.",
+        20,
+        "none",
+        "museum5",
+        true
+      ],
+      [
+        "12:30",
+        "Lunch & Waterford waterfront",
+        "",
+        "Budget €15 for two for snacks/light lunch, or pack food.",
+        15,
+        "walk",
+        "a5-1",
+        false
+      ],
+      [
+        "14:00",
+        "Waterford Gallery of Art",
+        "waterford-art",
+        "Free ‘Perspectives of the City’ exhibition (scheduled through 30 January 2027); Thursday 10:00–17:00.",
+        0,
+        "walk",
+        "art5",
+        false
+      ],
+      [
+        "15:00",
+        "Walk back to the car",
+        "park-waterford",
+        "Parking already counted.",
+        0,
+        "walk",
+        "return5",
+        false
+      ],
+      [
+        "15:30",
+        "Return to Clonmel",
+        "clonmel",
+        "Round-trip fuel already counted.",
+        0,
+        "drive",
+        "home5",
+        false
+      ]
+    ],
+    [
+      [
+        "08:30",
+        "Drive to Cobh",
+        "park-cobh",
+        "Optional day. Whole-day round-trip fuel allowance (about 223 km including Cork).",
+        26,
+        "drive",
+        "drive6",
+        false
+      ],
+      [
+        "10:15",
+        "Park at Five Foot Way",
+        "park-cobh",
+        "Free public parking; walk to the centre along the waterfront.",
+        0,
+        "none",
+        "park6",
+        false
+      ],
+      [
+        "10:30",
+        "Cobh waterfront",
+        "cobh",
+        "Photography and cathedral exterior. Free.",
+        0,
+        "walk",
+        "a6-0",
+        false
+      ],
+      [
+        "10:50",
+        "St Colman’s Cathedral",
+        "cathedral-cobh",
+        "See the cathedral exterior and, if open between services, take a look inside.",
+        0,
+        "walk",
+        "cathedral6",
+        false
+      ],
+      [
+        "11:10",
+        "Deck of Cards photo stop",
+        "deck-cobh",
+        "Colourful hillside houses; use public footpaths and respect residents.",
+        0,
+        "walk",
+        "deck6",
+        false
+      ],
+      [
+        "11:30",
+        "Titanic Experience",
+        "titanic",
+        "Optional guided tour, €13 per adult; reserve if desired.",
+        26,
+        "walk",
+        "a6-1",
+        true
+      ],
+      [
+        "12:45",
+        "Walk back to the car",
+        "park-cobh",
+        "Free parking, then drive to Cork or home.",
+        0,
+        "walk",
+        "return6",
+        false
+      ],
+      [
+        "13:30",
+        "Drive to Cork & park",
+        "park-cork",
+        "Optional Cork extension. Budget €8 for up to 3 hours.",
+        8,
+        "drive",
+        "park6c",
+        false
+      ],
+      [
+        "14:00",
+        "Lunch at the English Market",
+        "english-market",
+        "Browse the covered market and have a light lunch for two. Friday open until 18:00.",
+        15,
+        "walk",
+        "a6-2",
+        false
+      ],
+      [
+        "15:45",
+        "Walk back to the car",
+        "park-cork",
+        "Parking already counted.",
+        0,
+        "walk",
+        "return6c",
+        false
+      ],
+      [
+        "16:00",
+        "Return to Clonmel",
+        "clonmel",
+        "Round-trip fuel already counted.",
+        0,
+        "drive",
+        "home6",
+        false
+      ]
+    ]
+  ],
+  "v9Mahon": [
+    "mahon",
+    "Mahon Falls",
+    "Nature",
+    "Mahon Falls, Comeragh Mountains, County Waterford, Ireland",
+    52.2302,
+    -7.54,
+    "Scenic mountain walk. Weather-dependent; do not travel if roads or trails are unsafe.",
+    "",
+    0
   ]
 };
