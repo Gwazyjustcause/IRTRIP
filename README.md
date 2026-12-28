@@ -2,7 +2,7 @@
 
 ## Travel guide & route planner
 
-All eight days are visible on the travel guide. Days based in Clonmel are suggested outings; select **Include outing** to count their estimates in the core budget. The main plan covers arrival, Sunday Dublin and the airport return; the hotel room is excluded from the €300 budget; optional paid overnight parking and Esquires breakfast are tracked separately.
+All eight days are visible on the travel guide. Days based in Clonmel are suggested outings; select **Include outing** to count their estimates in the core budget. The main plan covers arrival, Sunday Dublin and the airport return; the hotel room is excluded from the €300 budget; €15 overnight hotel parking and Esquires breakfast are included in the main estimate.
 
 The Route planner lets you select a day and journey, add saved places, search Ireland through Nominatim or drop a map pin, reorder stops, change walk/drive mode, and set dwell times. Calculate route to request actual path geometry and durations from the FOSSGIS OpenStreetMap/OSRM server. Sunday has an initial precomputed walking route which remains available offline (street tiles require internet), with cached results for later edits. Apply to Sunday transfers the route into the walking itinerary, updating stop order and estimated arrival times. Recheck opening hours after adjusting routes. Searches are explicitly triggered by the user and sent to public services with rate limiting; no accounts or API keys. Dashed straight-line previews are never represented as actual paths.
 

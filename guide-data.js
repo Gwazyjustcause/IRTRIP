@@ -353,7 +353,7 @@ const GUIDE_DAY_INFO=[
     "label": "Arrival night",
     "duration": "Evening only",
     "route": "Dublin Airport → Premier Inn, Swords",
-    "tip": "Airport pickup time depends on your flight. Hotel room excluded from your budget. Try a legal council parking bay after 18:00 Saturday; hotel parking is a €15 backup."
+    "tip": "Airport pickup time depends on your flight. Hotel room excluded from your budget. Use Premier Inn’s on-site parking for €15 overnight, included in the budget."
   },
   {
     "label": "Dublin city day",
