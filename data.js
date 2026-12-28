@@ -77,7 +77,7 @@ const TRIP = {
       "Planned",
       "Colourful hillside houses, cathedral, waterfront and food in Cork.",
       "",
-      "Thursday day trip. Approximately 229 km / 2 h 46 min total driving, excluding stops. Park at Five Foot Way in Cobh and North Main Street in Cork. Titanic Experience (€26 for two) is an optional extra."
+      "Thursday day trip. Approximately 229 km / 2 h 46 min total driving, excluding stops. Park at Five Foot Way in Cobh and North Main Street in Cork. All sightseeing is free."
     ],
     [
       "2027-01-29",
@@ -862,17 +862,7 @@ const TRIP = {
         false
       ],
       [
-        "11:30",
-        "Titanic Experience",
-        "titanic",
-        "Optional guided tour, €13 per adult; reserve if desired.",
-        26,
-        "walk",
-        "a6-1",
-        true
-      ],
-      [
-        "12:45",
+        "11:45",
         "Walk back to the car",
         "park-cobh",
         "Walk back to Five Foot Way. Free parking; drive to Cork for lunch.",
@@ -882,7 +872,7 @@ const TRIP = {
         false
       ],
       [
-        "13:30",
+        "12:30",
         "Drive to Cork & park",
         "park-cork",
         "Allow about 30–40 minutes driving from Cobh. North Main Street Car Park: €8 for up to 3 hours (2026 tariff).",
@@ -892,7 +882,7 @@ const TRIP = {
         false
       ],
       [
-        "14:00",
+        "13:00",
         "Lunch at the English Market",
         "english-market",
         "Browse the covered market and have lunch. Thursday 08:00–18:00; allow €25 for two for casual food, not a confirmed menu price.",
@@ -902,7 +892,7 @@ const TRIP = {
         false
       ],
       [
-        "15:00",
+        "14:00",
         "Cork city centre stroll",
         "",
         "Explore Oliver Plunkett Street and nearby independent shops on foot; free browsing.",
@@ -912,7 +902,7 @@ const TRIP = {
         false
       ],
       [
-        "15:45",
+        "15:00",
         "Walk back to the car",
         "park-cork",
         "Parking already counted.",
@@ -922,7 +912,7 @@ const TRIP = {
         false
       ],
       [
-        "16:00",
+        "15:15",
         "Return to Clonmel",
         "clonmel",
         "Round-trip fuel already counted.",

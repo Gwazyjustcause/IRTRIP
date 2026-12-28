@@ -11,6 +11,54 @@ const fmtDate=d=>asDate(d).toLocaleDateString('en-IE',{day:'numeric',month:'shor
 const dayNum=d=>Number(d.slice(-2));
 const shortDay=d=>asDate(d).toLocaleDateString('en-IE',{weekday:'short',timeZone:'UTC'});
 const iconCat=c=>({'Art & culture':'✳︎','History':'▥','Shopping':'◇','Food':'♨︎','Nature':'✺','Travel':'↗','Family':'♡','Other':'·'}[c]||'·');
+const BUDGET_CATS=['Fuel','Parking','Tolls','Food','Activities','Shopping','Other'];
+const EXPENSE_CATS=[...BUDGET_CATS,'Transport (unassigned)','Accommodation (excluded)'];
+const DEFAULT_COST_CAT={'hotel-drive':'Fuel','hotel-parking':'Parking','hotel-breakfast':'Food','hotel-jervis-drive':'Fuel','park0':'Parking','a0-5':'Food','a0-8':'Fuel','drive2':'Fuel','park2':'Parking','castle-interior':'Activities','a2-1':'Food','drive6':'Fuel','park6':'Parking','park6c':'Parking','a6-2':'Food','drive4':'Fuel','park4':'Parking','a4-1':'Food','a7-1':'Fuel'};
+const DEFAULT_TOLLS={'hotel-jervis-drive':3.5,'a0-8':6.4,'a7-1':6.4};
+function inferCategory(a,places){
+ if(DEFAULT_COST_CAT[a.id])return DEFAULT_COST_CAT[a.id];
+ if(/park(?:ing)?\b/i.test(a.title))return 'Parking';
+ if(/\btoll\b/i.test(a.title))return 'Tolls';
+ const p=places.find(x=>x.id===a.placeId);
+ if(p?.category==='Food'||/\b(lunch|breakfast|dinner|coffee|meal|snack)\b/i.test(a.title))return 'Food';
+ if(a.mode==='drive'||/\b(fuel|petrol|gas)\b/i.test(a.title))return 'Fuel';
+ if(p?.category==='Shopping')return 'Shopping';
+ if(['History','Art & culture','Nature'].includes(p?.category))return 'Activities';
+ return 'Other';
+}
+function migrateExpenseCategory(e){
+ if(e.category==='Accommodation')return 'Accommodation (excluded)';
+ if(e.category!=='Transport')return e.category;
+ if(/park/i.test(e.name))return 'Parking';
+ if(/toll|tunnel|m50\b/i.test(e.name))return 'Tolls';
+ if(/fuel|petrol|diesel|gasoline|refuel/i.test(e.name))return 'Fuel';
+ return 'Transport (unassigned)';
+}
+function normalizeBudget(s){
+ const old=s.budget;
+ if(s.budgetTotal===undefined){
+   const oldDefault=[['Transport',100],['Food',180],['Activities',60],['Shopping',100],['Accommodation',0],['Other',40]].every(([c,n])=>old[c]===n);
+   s.budgetTotal=oldDefault?300:Object.values(old).reduce((a,b)=>a+b,0);
+ }
+ // The itinerary is the source of truth for planned category amounts.
+ s.budget=Object.fromEntries(TRIP.budget);
+ s.places=s.places.filter(p=>p.id!=='titanic');
+ for(const d of s.days){
+   d.activities=d.activities.filter(a=>a.placeId!=='titanic'&&!(a.id==='a6-1'&&/titanic/i.test(a.title)));
+   d.notes=d.notes.replace(/ Titanic Experience \(€26 for two\) is an optional extra\./,' All sightseeing is free.');
+   if(d.date==='2027-01-28'){
+     const oldTimes={return6:'12:45',park6c:'13:30','a6-2':'14:00','cork-stroll':'15:00',return6c:'15:45',home6:'16:00'};
+     for(const a of d.activities){const defaultAct=TRIP.schedules[5].find(x=>x[6]===a.id);if(defaultAct&&oldTimes[a.id]===a.time)a.time=defaultAct[0];}
+   }
+   for(const a of d.activities){
+     if(!BUDGET_CATS.includes(a.budgetCategory))a.budgetCategory=inferCategory(a,s.places);
+     a.tollCost=a.budgetCategory==='Fuel'?Math.min(a.cost||0,Math.max(0,a.tollCost??DEFAULT_TOLLS[a.id]??0)):0;
+   }
+ }
+ for(const p of Object.values(s.routePlans||{}))p.stops=p.stops.filter(x=>x.placeId!=='titanic');
+ for(const e of s.expenses)e.category=migrateExpenseCategory(e);
+ return s;
+}
 const blankState=(revision=10)=>({
  version:1, planRevision:revision,
  days:TRIP.days.map((day,i)=>{const d=revision===2&&i<2?TRIP.v2Days[i]:revision===3&&i===1?TRIP.v3Day:revision<5?TRIP.v4Days[i]:revision===5&&i===1?[...day.slice(0,6),TRIP.v5SundayNotes]:revision<7&&i<2?TRIP.v6FirstDays[i]:revision===7&&i<2?TRIP.v7FirstDays[i]:revision===8&&i<2?TRIP.v8FirstDays[i]:revision<10&&i>=2&&i<=6?TRIP.v9MidDays[i-2]:day,schedule=revision===2&&i<2?TRIP.v2Schedules[i]:revision===3&&i===1?TRIP.v3Schedule:revision<5?TRIP.v4Schedules[i]:revision===5&&i===1?TRIP.v5SundaySchedule:revision<7&&i<2?TRIP.v6FirstSchedules[i]:revision===7&&i<2?TRIP.v7FirstSchedules[i]:revision===8&&i<2?TRIP.v8FirstSchedules[i]:revision<10&&i>=2&&i<=6?TRIP.v9MidSchedules[i-2]:TRIP.schedules[i];return {date:d[0],title:d[1],location:d[2],status:d[3],summary:d[4],image:d[5],notes:d[6],activities:schedule.map((a,j)=>({id:a[6]||'a'+i+'-'+j,time:a[0],title:a[1],placeId:a[2],notes:a[3],done:false,cost:a[4],mode:a[5],optional:Boolean(a[7])}))}}),
@@ -36,15 +84,15 @@ function validate(raw){
    return {date:d.date,title:str(d.title,150),location:str(d.location,180),status:opt(d.status,['Planned','Flexible','Idea']),summary:str(d.summary,500),image:opt(d.image,['','dublin','kilkenny','coast']),notes:str(d.notes,3000),activities:list(d.activities,500).map(a=>{
      if(a.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time))throw Error('Invalid activity time.');
      if(a.placeId&&!placeIds.has(a.placeId))throw Error('An activity refers to a missing place.');
-     return {id:unique(a.id),time:str(a.time,5),title:str(a.title,180),placeId:str(a.placeId,120),notes:str(a.notes,3000),done:Boolean(a.done),cost:a.cost==null?null:num(a.cost),mode:a.mode===undefined?'none':opt(a.mode,['none','walk','drive']),optional:Boolean(a.optional)};
+     return {id:unique(a.id),time:str(a.time,5),title:str(a.title,180),placeId:str(a.placeId,120),notes:str(a.notes,3000),done:Boolean(a.done),cost:a.cost==null?null:num(a.cost),mode:a.mode===undefined?'none':opt(a.mode,['none','walk','drive']),optional:Boolean(a.optional),budgetCategory:a.budgetCategory===undefined?undefined:opt(a.budgetCategory,BUDGET_CATS),tollCost:a.tollCost===undefined?undefined:num(a.tollCost)};
    })};
  });
  const checks=list(raw.checks,500).map(c=>({id:unique(c.id),group:str(c.group,100),text:str(c.text,300),done:Boolean(c.done)}));
  const budget=Object.fromEntries(TRIP.expenses.map(c=>[c,num(raw.budget[c])]));
- const expenses=list(raw.expenses,1000).map(e=>({id:unique(e.id),name:str(e.name,180),category:opt(e.category,TRIP.expenses),amount:num(e.amount),date:str(e.date,10),payer:opt(e.payer,TRIP.people),notes:str(e.notes,1000)}));
+ const expenses=list(raw.expenses,1000).map(e=>({id:unique(e.id),name:str(e.name,180),category:opt(e.category,[...new Set([...TRIP.expenses,...EXPENSE_CATS])]),amount:num(e.amount),date:str(e.date,10),payer:opt(e.payer,TRIP.people),notes:str(e.notes,1000)}));
  const dayChoices=Array.isArray(raw.dayChoices)&&raw.dayChoices.length===8?raw.dayChoices.map((x,i)=>i<2||i===7?true:Boolean(x)):[...GUIDE_DEFAULT_CHOICES];
  const routePlans={};for(const preset of GUIDE_PRESETS){const p=raw.routePlans?.[preset.key];if(!p||!Array.isArray(p.stops)||p.stops.length>25||!['walk','drive'].includes(p.mode)||typeof p.start!=='string'||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(p.start))continue;routePlans[preset.key]={mode:p.mode,start:p.start,stops:p.stops.filter(s=>s&&placeIds.has(s.placeId)&&Number.isFinite(s.dwell)&&s.dwell>=0&&s.dwell<=600).map(s=>({placeId:s.placeId,dwell:Math.round(s.dwell)}))}}
- return upgradePlan({version:1,planRevision:raw.planRevision===10?10:raw.planRevision===9?9:raw.planRevision===8?8:raw.planRevision===7?7:raw.planRevision===6?6:raw.planRevision===5?5:raw.planRevision===4?4:raw.planRevision===3?3:raw.planRevision===2?2:1,days,places,checks,budget,expenses,dayChoices,routePlans,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))});
+ return normalizeBudget(upgradePlan({version:1,budgetTotal:raw.budgetTotal===undefined?undefined:num(raw.budgetTotal),planRevision:raw.planRevision===10?10:raw.planRevision===9?9:raw.planRevision===8?8:raw.planRevision===7?7:raw.planRevision===6?6:raw.planRevision===5?5:raw.planRevision===4?4:raw.planRevision===3?3:raw.planRevision===2?2:1,days,places,checks,budget,expenses,dayChoices,routePlans,selectedDay:Math.max(0,Math.min(7,Number.isInteger(raw.selectedDay)?raw.selectedDay:0))}));
 }
 function upgradePlan(s){
  if(s.planRevision===10)return s;
@@ -301,11 +349,7 @@ function upgradeWeek(s){
  s.planRevision=10;return s;
 }
 let state;
-try{const saved=localStorage.getItem(KEY);state=saved?validate(JSON.parse(saved)):blankState()}catch(e){state=blankState();localOkay=false;startupNotice='Saved data could not be loaded. Export or import a backup before making changes.'}
-if(localOkay&&[['Transport',100],['Food',180],['Activities',60],['Shopping',100],['Accommodation',0],['Other',40]].every(([c,n])=>state.budget[c]===n)){
- state.budget=Object.fromEntries(TRIP.budget);
- try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){localOkay=false;startupNotice='Budget updated for this session; local saving is unavailable.'}
-}
+try{const saved=localStorage.getItem(KEY);state=saved?validate(JSON.parse(saved)):normalizeBudget(blankState())}catch(e){state=normalizeBudget(blankState());localOkay=false;startupNotice='Saved data could not be loaded. Export or import a backup before making changes.'}
 let tab='itinerary', placeFilter='All',placeQuery='',mapFilter='all',expenseFilter='All', currentMap=null, markers={}, toastTimer, editHandler=null, editingId='';
 const validTabs=['itinerary','route','map','saved','budget','checklist','settings'];
 const labels={itinerary:'Travel guide',route:'Route planner',map:'Map',saved:'Saved places',budget:'Budget',checklist:'Checklist',settings:'Trip settings'};
@@ -402,15 +446,32 @@ function initMap(){
  fitMap();
 }
 function fitMap(){if(!currentMap)return;const m=Object.values(markers);if(m.length===1){currentMap.setView(m[0].getLatLng(),14)}else if(m.length){currentMap.fitBounds(L.featureGroup(m).getBounds(),{padding:[35,35],maxZoom:14})}else currentMap.setView([52.8,-7.2],7)}
+function categorizedForecast(){
+ const rows=Object.fromEntries(BUDGET_CATS.map(c=>[c,{base:0,optional:0,items:[]}]));
+ state.days.forEach((d,i)=>d.activities.forEach(a=>{
+  if(!a.cost)return;
+  const category=a.budgetCategory||inferCategory(a,state.places),optional=a.optional||!state.dayChoices[i],toll=category==='Fuel'?Math.min(a.cost,a.tollCost||0):0;
+  const add=(c,amount)=>{if(amount<=0)return;const row=rows[c]||rows.Other;row[optional?'optional':'base']+=amount;row.items.push({day:i,activity:a,amount,optional});};
+  add(category,a.cost-toll);if(toll)add('Tolls',toll);
+ }));
+ return rows;
+}
 function spentFor(c){return state.expenses.filter(e=>e.category===c).reduce((a,e)=>a+e.amount,0)}
 function renderBudget(){
- const total=Object.values(state.budget).reduce((a,v)=>a+v,0),actual=state.expenses.reduce((a,e)=>a+e.amount,0), left=total-actual,forecast=tripForecast();
- const catRows=TRIP.expenses.map(c=>{const s=spentFor(c),b=state.budget[c];return '<div class="budget-line"><div class="row"><strong>'+esc(c)+'</strong><button data-action="edit-budget" data-cat="'+esc(c)+'">'+money(s)+' / '+money(b)+' ✎</button></div>'+progress(s,b)+'</div>'}).join('');
+ const total=state.budgetTotal,actual=state.expenses.filter(e=>e.category!=='Accommodation (excluded)').reduce((a,e)=>a+e.amount,0),left=total-actual,forecast=tripForecast(),headroom=total-forecast.base,categories=categorizedForecast();
+ const transport=categories.Fuel.base+categories.Parking.base+categories.Tolls.base;
+ const row=(c)=>{
+  const data=categories[c]||{base:0,optional:0,items:[]},spent=spentFor(c);
+  const items=data.items.map(x=>'<div class="budget-item"><div><small>'+esc(fmtDate(state.days[x.day].date))+(x.optional?' · Optional':'')+'</small><button data-action="edit-act" data-day="'+x.day+'" data-id="'+esc(x.activity.id)+'">'+esc(x.activity.title)+'</button></div><strong>'+money(x.amount)+'</strong></div>').join('');
+  return '<details class="budget-category"><summary><div><strong>'+esc(c)+'</strong><small>Spent '+money(spent)+(data.optional?' · Optional +'+money(data.optional):'')+'</small></div><strong>'+money(data.base)+'</strong></summary>'+ (items||'<p class="muted budget-empty">No costs currently planned in this category.</p>')+'</details>';
+ };
  const ex=state.expenses.filter(e=>expenseFilter==='All'||e.category===expenseFilter).slice().reverse();
  const exRows=ex.map(e=>'<div class="expense"><div class="left"><h3>'+esc(e.name)+'</h3><small>'+esc(e.date)+' · '+esc(e.category)+' · '+esc(e.payer)+'</small>'+(e.notes?'<p class="muted">'+esc(e.notes)+'</p>':'')+'</div><div class="right"><strong>'+money(e.amount)+'</strong><button class="icon-button" data-action="edit-expense" data-id="'+esc(e.id)+'" aria-label="Edit expense">✎</button></div></div>').join('');
- return header('Trip budget','Flights and rental are separate. Estimate costs for two and record actual spending.','<button class="primary" data-action="add-expense">+ Expense</button>')+
- '<div class="summary-grid"><div class="panel summary-card"><small>Planned</small><strong>'+money(total)+'</strong><p>Editable category totals</p></div><div class="panel summary-card"><small>Actual spent</small><strong>'+money(actual)+'</strong><p>'+state.expenses.length+' expense'+(state.expenses.length===1?'':'s')+'</p></div><div class="panel summary-card accent"><small>'+ (left<0?'Over budget':'Remaining')+'</small><strong>'+money(Math.abs(left))+'</strong><p>Against planned total</p></div></div>'+
- '<section class="panel panel-pad forecast"><div class="card-heading"><h3>Itinerary cost forecast</h3><small>For two</small></div><div class="forecast-grid"><div><small>Selected itinerary</small><strong>'+money(forecast.base)+'</strong></div><div><small>Optional outings & extras</small><strong>+ '+money(forecast.optional)+'</strong></div><div><small>'+(total-forecast.base>=0?'Headroom before optional outings':'Selected plan over budget')+'</small><strong>'+money(Math.abs(total-forecast.base))+'</strong></div></div><p>Selected plan + all optional outings: '+money(forecast.base+forecast.optional)+'. Estimates only; not deducted from actual spending. Meals, fuel and tolls are allowances, flights and rental are excluded, purchases are extra. Dublin accommodation and overnight parking are not included until entered. Sunday Jervis parking is included. Select optional day trips in the travel guide to include their estimates.'+(forecast.unknown?' '+forecast.unknown+' prices are not set.':'')+'</p></section><div class="budget-grid"><section class="panel panel-pad"><div class="card-heading"><h3>Planned by category</h3><small>Tap amount to edit</small></div>'+catRows+'<div class="notice" style="margin-top:15px">The €300 starting budget is for two people, excluding prepaid flights and rental cost. Dublin accommodation is not yet priced; enter it if it is part of your €300 budget. Transport includes fuel, tolls and parking. Other is the emergency buffer. All amounts are editable estimates.</div></section><section class="panel panel-pad"><div class="card-heading"><h3>Expense log</h3><select id="expense-filter" aria-label="Filter expenses">'+options(['All',...TRIP.expenses],expenseFilter)+'</select></div>'+(exRows||'<div class="empty">No expenses logged yet.<br>Add an expense to start tracking.</div>')+'</section></div>';
+ const stat=(label,n,desc='')=>'<div><small>'+esc(label)+'</small><strong>'+money(n)+'</strong>'+(desc?'<span>'+esc(desc)+'</span>':'')+'</div>';
+ return header('Trip budget','For both of you · 23–30 January','<button class="primary" data-action="add-expense">+ Expense</button>')+
+ '<section class="panel panel-pad budget-overall"><div class="budget-overall-head"><div><small>Total trip budget</small><strong>'+money(total)+'</strong></div><button class="secondary" data-action="edit-budget">Edit total</button></div><div class="budget-overall-stats">'+stat('Planned',forecast.base)+stat(headroom<0?'Over planned budget':'Unallocated',Math.abs(headroom))+stat('Actually spent',actual)+stat(left<0?'Actual overspend':'Cash remaining',Math.abs(left))+'</div>'+progress(Math.min(forecast.base,total),total)+'<p>Flights, rental hire and hotel room excluded. Hotel parking is included.</p></section>'+
+ '<div class="budget-grid"><section class="panel panel-pad budget-breakdown"><div class="card-heading"><h3>Planned breakdown</h3><small>Tap a category for details</small></div><div class="budget-group-title"><h4>Driving &amp; parking</h4><strong>'+money(transport)+'</strong></div>'+['Fuel','Parking','Tolls'].map(row).join('')+'<div class="budget-group-title"><h4>Food &amp; other spending</h4><strong>'+money(forecast.base-transport)+'</strong></div>'+['Food','Activities','Shopping','Other'].map(row).join('')+(spentFor('Transport (unassigned)')?row('Transport (unassigned)'):'')+'<div class="budget-reserve"><strong>'+ (headroom<0?'Over planned budget':'Unallocated for extras')+'</strong><strong>'+money(Math.abs(headroom))+'</strong></div><div class="budget-optional"><span>Optional outings &amp; extras</span><strong>+ '+money(forecast.optional)+'</strong><small>With every option: '+money(forecast.base+forecast.optional)+(forecast.unknown?' · '+forecast.unknown+' prices not set':'')+'</small></div><p class="muted budget-footnote">Fuel, tolls and meals are estimates. Update a stop’s cost to change these totals. Tolls include a €3.50 Sunday tunnel and allowances of €6.40 each for the longer journeys (actual route may vary).</p></section>'+
+ '<section class="panel panel-pad"><div class="card-heading"><h3>Expense log</h3><select id="expense-filter" aria-label="Filter expenses">'+options(['All',...EXPENSE_CATS],expenseFilter)+'</select></div>'+(exRows||'<div class="empty">No expenses logged yet.<br>Add an expense to start tracking.</div>')+(spentFor('Accommodation (excluded)')?'<p class="muted">Hotel room expenses outside trip budget: '+money(spentFor('Accommodation (excluded)'))+'</p>':'')+'</section></div>';
 }
 function renderChecklist(){
  const done=state.checks.filter(c=>c.done).length,total=state.checks.length;
@@ -447,8 +508,9 @@ function editDay(){
 function editActivity(id,seedPlace=''){
  const from=dayIndex(),d=state.days[from],a=d.activities.find(x=>x.id===id),p=getPlace(seedPlace);
  const init=a||{time:'',title:p?p.name:'',placeId:seedPlace,notes:'',done:false,cost:p?.estimate??null,mode:'walk',optional:false};
- openEditor(a?'Edit activity':'Add activity',selectField('day','Day',selectDayOptions(from))+field('title','Activity',init.title,'text','required maxlength="180"')+field('time','Time (leave blank for anytime)',init.time,'time')+selectField('place','Saved place',placeOptions(init.placeId))+field('cost','Estimated total for two (€)',init.cost??'','number','min="0" max="1000000" step="0.01" placeholder="Unknown"')+selectField('mode','Travel to this stop',['walk','drive','none'].map(m=>'<option value="'+m+'" '+(m===init.mode?'selected':'')+'>'+modeLabel(m)+'</option>').join(''))+selectField('optional','Include in base estimate', '<option value="no" '+(!init.optional?'selected':'')+'>Yes — regular plan</option><option value="yes" '+(init.optional?'selected':'')+'>No — optional</option>')+textarea('notes','Notes',init.notes),fd=>{
- const item={id:a?.id||uid(),time:fd.time,title:fd.title.trim(),placeId:fd.place,notes:fd.notes,done:init.done,cost:fd.cost===''?null:Number(fd.cost),mode:fd.mode,optional:fd.optional==='yes'};
+ openEditor(a?'Edit activity':'Add activity',selectField('day','Day',selectDayOptions(from))+field('title','Activity',init.title,'text','required maxlength="180"')+field('time','Time (leave blank for anytime)',init.time,'time')+selectField('place','Saved place',placeOptions(init.placeId))+field('cost','Estimated total for two (€)',init.cost??'','number','min="0" max="1000000" step="0.01" placeholder="Unknown"')+selectField('budgetCategory','Budget category',options(BUDGET_CATS,init.budgetCategory||inferCategory(init,state.places)))+field('tollCost','Tolls included in cost (€; fuel trips only)',init.tollCost||0,'number','min="0" max="1000000" step="0.01"')+selectField('mode','Travel to this stop',['walk','drive','none'].map(m=>'<option value="'+m+'" '+(m===init.mode?'selected':'')+'>'+modeLabel(m)+'</option>').join(''))+selectField('optional','Include in base estimate', '<option value="no" '+(!init.optional?'selected':'')+'>Yes — regular plan</option><option value="yes" '+(init.optional?'selected':'')+'>No — optional</option>')+textarea('notes','Notes',init.notes),fd=>{
+ const item={id:a?.id||uid(),time:fd.time,title:fd.title.trim(),placeId:fd.place,notes:fd.notes,done:init.done,cost:fd.cost===''?null:Number(fd.cost),mode:fd.mode,optional:fd.optional==='yes',budgetCategory:fd.budgetCategory,tollCost:fd.budgetCategory==='Fuel'?Number(fd.tollCost||0):0};
+ if(item.tollCost>(item.cost||0))throw Error('Included tolls cannot exceed the total cost.');
  const target=Number(fd.day);if(a&&target===from){d.activities[d.activities.indexOf(a)]=item}else{if(a)d.activities=d.activities.filter(x=>x.id!==a.id);state.days[target].activities.push(item)}
  state.selectedDay=target;
  if(tab==='saved'){tab='itinerary';history.replaceState(null,'','#itinerary')}
@@ -465,12 +527,12 @@ function editPlace(id){
 }
 function editExpense(id){
  const e=state.expenses.find(x=>x.id===id),v=e||{name:'',category:'Food',amount:'',date:day().date,payer:'Shared',notes:''};
- openEditor(e?'Edit expense':'Log an expense',field('name','Expense',v.name,'text','required maxlength="180"')+selectField('category','Category',options(TRIP.expenses,v.category))+field('amount','Amount (€)',v.amount,'number','required step="0.01" min="0" max="1000000"')+field('date','Date',v.date,'date','required')+selectField('payer','Paid by',options(TRIP.people,v.payer))+textarea('notes','Notes',v.notes,1000),fd=>{
+ openEditor(e?'Edit expense':'Log an expense',field('name','Expense',v.name,'text','required maxlength="180"')+selectField('category','Category',options(EXPENSE_CATS,v.category))+field('amount','Amount (€)',v.amount,'number','required step="0.01" min="0" max="1000000"')+field('date','Date',v.date,'date','required')+selectField('payer','Paid by',options(TRIP.people,v.payer))+textarea('notes','Notes',v.notes,1000),fd=>{
  const item={id:e?.id||uid(),name:fd.name.trim(),category:fd.category,amount:Math.round(Number(fd.amount)*100)/100,date:fd.date,payer:fd.payer,notes:fd.notes};
  if(e)state.expenses[state.expenses.indexOf(e)]=item;else state.expenses.push(item);
  },e?()=>{state.expenses=state.expenses.filter(x=>x.id!==e.id)}:null)
 }
-function editBudget(c){openEditor('Budget · '+c,field('amount','Planned amount for two (€)',state.budget[c],'number','required min="0" max="1000000" step="0.01"'),fd=>{state.budget[c]=Math.round(Number(fd.amount)*100)/100})}
+function editBudget(){openEditor('Total trip budget',field('amount','Total spending limit for two (€)',state.budgetTotal,'number','required min="0" max="1000000" step="0.01"'),fd=>{state.budgetTotal=Math.round(Number(fd.amount)*100)/100})}
 function editCheck(id){
  const c=state.checks.find(x=>x.id===id),v=c||{text:'',group:'Before leaving',done:false};
  openEditor(c?'Edit checklist item':'Add checklist item',field('text','Item',v.text,'text','required maxlength="300"')+field('group','Section',v.group,'text','required maxlength="100"'),fd=>{const item={id:c?.id||uid(),text:fd.text.trim(),group:fd.group.trim(),done:v.done};if(c)state.checks[state.checks.indexOf(c)]=item;else state.checks.push(item)},c?()=>{state.checks=state.checks.filter(x=>x.id!==c.id)}:null);
@@ -526,7 +588,7 @@ document.addEventListener('click',e=>{
  if(action==='close'){dialog.close();return}
  if(action==='export')return exportData();
  if(action==='import')return $('#import-file').click();
- if(action==='reset'){if(confirm('Restore the original trip? This removes every change made on this device.')){state=blankState();change('Original trip restored.')}return}
+ if(action==='reset'){if(confirm('Restore the original trip? This removes every change made on this device.')){state=normalizeBudget(blankState());change('Original trip restored.')}return}
  if(action==='offline-status'){toast(navigator.serviceWorker?.controller?'Offline cache is active.':'Offline caching is not active yet. Open this site via HTTPS and reload once.');return}
 });
 document.addEventListener('input',e=>{

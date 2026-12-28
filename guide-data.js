@@ -277,10 +277,6 @@ const GUIDE_PRESETS=[
         10
       ],
       [
-        "titanic",
-        60
-      ],
-      [
         "park-cobh",
         0
       ]
@@ -291,7 +287,7 @@ const GUIDE_PRESETS=[
     "day": 5,
     "title": "Cork city centre walk",
     "mode": "walk",
-    "start": "13:30",
+    "start": "12:30",
     "stops": [
       [
         "park-cork",
@@ -320,7 +316,7 @@ const GUIDE_PRESETS=[
       ],
       [
         "park-cobh",
-        150
+        90
       ],
       [
         "park-cork",
@@ -386,7 +382,7 @@ const GUIDE_DAY_INFO=[
     "label": "Cobh & Cork",
     "duration": "08:30–18:00 approx.",
     "route": "Clonmel → Cobh → Cork → Clonmel · 229 km",
-    "tip": "Free waterfront and cathedral photo stops in Cobh; optional Titanic tour. Lunch and a walk in Cork. Park once in each town."
+    "tip": "Free waterfront, cathedral and colourful hillside houses in Cobh. Lunch and a walk in Cork. Park once in each town."
   },
   {
     "label": "Weather-dependent outing",

@@ -15,7 +15,7 @@ Open index.html, or serve this folder with a static HTTP server. For GitHub Page
 
 - Edit each day, schedule and saved place; move activities up/down or between days.
 - Each activity has an editable estimate for two, a travel mode, and an optional/core budget flag. City visits use park-once walking loops and directions from the previous known stop; Dublin has two walking route links. Prices were researched in December 2026 where available, and other numbers are planning allowances; verify tariffs for January 2027.
-- The €300 budget excludes flights and rental. Itinerary estimates are separate from actual logged expenses. Track expenses and edit category budgets, check off packing items, and save ideas.
+- The single editable €300 budget excludes flights, rental and hotel room. The planned breakdown is calculated automatically from activity estimates: fuel, parking, tolls, food, activities, shopping and other. Expand each category to edit its itinerary costs. Actual expenses are tracked separately. The Titanic tour was removed; castle admission (€16 for two) remains optional.
 - All personal changes stay in localStorage. Export/import JSON to share or recover edits; imports replace the current data. No cross-device live sync.
 - Map pins use approximate coordinates. Online tiles and external links require a network connection. Directions use names/addresses; places without verified coordinates stay in the list and open in Google Maps.
 - Default dates and timings are planning suggestions. Check actual flight/rental arrangements, seasonal opening hours and bookings. No reservations were made. Public source files contain only the draft trip, not locally recorded expenses.
