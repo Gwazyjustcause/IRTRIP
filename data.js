@@ -32,7 +32,7 @@ const TRIP = {
       "Planned",
       "Evening flight, rental car collection and overnight at Premier Inn Dublin Airport.",
       "dublin",
-      "Arrive Saturday night, collect the rental car and drive to Premier Inn Dublin Airport, Airside Retail Park, Swords (K67 E4A6). Allow about 10 minutes for the drive once the car is collected. Guest parking costs €15 per day for the stay. The hotel room cost is still unpriced; add it if it is part of the €300 budget."
+      "Arrive Saturday night, collect the rental car and drive to Premier Inn Dublin Airport, Airside Retail Park, Swords (K67 E4A6). Allow about 10 minutes for the drive once the car is collected. The hotel room is paid separately and excluded from the €300 budget. First try a marked council pay-and-display bay on Dublin Road or Main Street where signs permit overnight parking. Normal council charges end at 18:00 Saturday and do not apply Sunday; verify the exact signs. If a legal space is unavailable, use the hotel car park (€15 extra). Do not assume private retail parking permits overnight stays."
     ],
     [
       "2027-01-24",
@@ -41,7 +41,7 @@ const TRIP = {
       "Planned",
       "Art, manga, Korean lunch and military history; then drive to Clonmel.",
       "dublin",
-      "Start at Premier Inn Dublin Airport in Swords. Leave around 09:20 for Jervis, allowing 40 minutes including traffic and parking. The mapped route uses the Dublin Port Tunnel (€3.50 weekend toll in 2027); estimated fuel plus toll €6.50. Jervis costs €15 daily maximum (Sunday 09:30–20:00); leave the car there all day. Walking loop starts at 10:00, about 7.6 km / 1 h 41 min excluding stops, then drive to Clonmel."
+      "Check out and get breakfast at Esquires Coffee Airside when it opens at 09:00. Aim to leave around 09:25 and arrive at Jervis before 10:00. Allow time to retrieve the car earlier if parked in Swords. The mapped route uses the Dublin Port Tunnel (€3.50 weekend toll in 2027); estimated fuel plus toll €6.50. Jervis costs €15 daily maximum (Sunday 09:30–20:00); leave the car there all day. Walking loop starts at 10:00, about 7.6 km / 1 h 41 min excluding stops, then drive to Clonmel."
     ],
     [
       "2027-01-25",
@@ -502,9 +502,31 @@ const TRIP = {
       "Airside Retail Park, Swords, Co. Dublin, K67 E4A6, Ireland",
       53.44524,
       -6.22586,
-      "Overnight hotel; published guest parking €15 per day. Thyme restaurant serves breakfast (estimate €13.45–15 per person, confirm your booking). Esquires Airside beside the hotel opens Sunday 09:00 for coffee or a quick takeaway.",
+      "Hotel room paid separately, outside the €300 trip budget. On-site overnight guest parking €15 as a fallback. Try a legal council pay-and-display bay in Swords first, if signs permit overnight parking.",
       "https://www.premierinn.com/gb/en/hotels/republic-of-ireland/dublin/swords/dublin-airport.html",
       null
+    ],
+    [
+      "swords-council-parking",
+      "Dublin Road — council parking area",
+      "Travel",
+      "Dublin Road, Swords, Co. Dublin, Ireland",
+      53.452436,
+      -6.22469,
+      "Reference area, not an exact parking bay. Fingal Council normally charges 08:00–18:00 Monday–Saturday; verify the signs and overnight permission at the bay. Main Street is another council parking area. Allow about 15 minutes on foot from Dublin Road to the hotel.",
+      "https://www.fingal.ie/council/service/pay-and-display-parking-machines-provision",
+      0
+    ],
+    [
+      "esquires-airside",
+      "Esquires Coffee — Airside",
+      "Food",
+      "Airside Retail Park, Swords, Co. Dublin, K67 X7H7, Ireland",
+      null,
+      null,
+      "Sunday 09:00–17:00. Breakfast and coffee for two estimated at €24; exact menu prices not verified. Click & Collect available.",
+      "https://www.esquirescoffee.ie/our-locations/",
+      24
     ]
   ],
   "schedules": [
@@ -533,49 +555,69 @@ const TRIP = {
         "",
         "Check in at Premier Inn Dublin Airport",
         "premier-inn",
-        "Room cost not provided; enter the price only if the room comes out of the €300 trip budget, or set €0 if paid separately. Guest parking is counted in the following activity.",
-        null,
+        "Hotel room paid separately — excluded from the €300 trip budget.",
+        0,
         "none",
         "hotel-night",
         false
       ],
       [
         "",
-        "Overnight guest parking",
+        "Try free council parking in Swords",
+        "swords-council-parking",
+        "After dropping bags, look for a marked public bay on Dublin Road or Main Street. Usually free after 18:00 Saturday and on Sunday. Check posted hours, restrictions and overnight permission; availability is not guaranteed. Dublin Road reference area is about 15 minutes on foot from the hotel.",
+        0,
+        "none",
+        "swords-free-parking",
+        false
+      ],
+      [
+        "",
+        "Premier Inn parking — backup only",
         "premier-inn",
-        "Published on-site guest parking: €15 per day for the night of your stay. Confirm at check-in. If the fee is already included with your room cost, change this estimate to €0.",
+        "€15 published overnight guest parking. Use only if you cannot find a legal free council space. Count this as an optional extra, not in the base estimate.",
         15,
         "none",
         "hotel-parking",
-        false
+        true
       ]
     ],
     [
       [
-        "08:15",
-        "Breakfast at Premier Inn (optional)",
-        "premier-inn",
-        "Thyme restaurant offers unlimited breakfast. Third-party listings indicate €13.45–15 per person, 07:00–11:00 on weekends; allow €30 for two, confirm at check-in and set €0 if included. Alternatively Esquires Airside beside the hotel opens at 09:00 for a quick takeaway; or get pastries in Dublin near the gallery.",
-        30,
+        "08:20",
+        "Collect the car if parked in Swords",
+        "swords-council-parking",
+        "If you used the free council parking, walk to collect the car and return to pack your bags. Skip if parked at the hotel.",
+        0,
         "none",
-        "hotel-breakfast",
+        "collect-car",
         true
       ],
       [
-        "09:10",
+        "08:50",
         "Check out / pack the car",
         "premier-inn",
-        "Check out before leaving for central Dublin. Keep valuables with you.",
+        "Check out and pack the car before breakfast near the hotel.",
         0,
         "none",
         "checkout1",
         false
       ],
       [
-        "09:20",
-        "Drive from Premier Inn to Jervis",
+        "09:00",
+        "Breakfast at Esquires Coffee",
+        "esquires-airside",
+        "Airside Retail Park, next to the hotel. Opens at 09:00 Sunday. Allow €24 for two for a quick breakfast and coffees (estimate only); use click & collect if needed to leave on time.",
+        24,
+        "none",
+        "hotel-breakfast",
+        false
+      ],
+      [
+        "09:25",
+        "Drive from Airside to Jervis",
         "park-dublin",
-        "Allow 40 minutes including traffic and finding parking. Mapped route: roughly 16 km / 20–25 minutes driving via Dublin Port Tunnel. €3 fuel estimate + €3.50 confirmed 2027 weekend toll. Select avoid tolls in navigation if you prefer the surface roads; allow extra time.",
+        "Leave Esquires by 09:25. The mapped drive from the adjacent hotel is roughly 16 km / 20–25 minutes via Dublin Port Tunnel; allow about 35 minutes with parking. €3 fuel + €3.50 weekend toll. Allow extra time if avoiding tolls.",
         6.5,
         "drive",
         "hotel-jervis-drive",
@@ -2714,5 +2756,202 @@ const TRIP = {
         false
       ]
     ]
+  ],
+  "v7FirstDays": [
+    [
+      "2027-01-23",
+      "Arrival in Dublin",
+      "Dublin",
+      "Planned",
+      "Evening flight, rental car collection and overnight at Premier Inn Dublin Airport.",
+      "dublin",
+      "Arrive Saturday night, collect the rental car and drive to Premier Inn Dublin Airport, Airside Retail Park, Swords (K67 E4A6). Allow about 10 minutes for the drive once the car is collected. Guest parking costs €15 per day for the stay. The hotel room cost is still unpriced; add it if it is part of the €300 budget."
+    ],
+    [
+      "2027-01-24",
+      "Dublin adventures",
+      "Dublin",
+      "Planned",
+      "Art, manga, Korean lunch and military history; then drive to Clonmel.",
+      "dublin",
+      "Start at Premier Inn Dublin Airport in Swords. Leave around 09:20 for Jervis, allowing 40 minutes including traffic and parking. The mapped route uses the Dublin Port Tunnel (€3.50 weekend toll in 2027); estimated fuel plus toll €6.50. Jervis costs €15 daily maximum (Sunday 09:30–20:00); leave the car there all day. Walking loop starts at 10:00, about 7.6 km / 1 h 41 min excluding stops, then drive to Clonmel."
+    ]
+  ],
+  "v7FirstSchedules": [
+    [
+      [
+        "",
+        "Arrive in Dublin — evening",
+        "airport",
+        "Collect the rental car (already booked separately). Flight arrival time to be added.",
+        0,
+        "none",
+        "a0-0",
+        false
+      ],
+      [
+        "",
+        "Drive to Premier Inn Dublin Airport",
+        "premier-inn",
+        "About 4 km / 8 minutes without traffic from the airport map pin; allow 10–15 minutes after rental pickup. €3 fuel allowance. Airside Retail Park, Swords, K67 E4A6.",
+        3,
+        "drive",
+        "hotel-drive",
+        false
+      ],
+      [
+        "",
+        "Check in at Premier Inn Dublin Airport",
+        "premier-inn",
+        "Room cost not provided; enter the price only if the room comes out of the €300 trip budget, or set €0 if paid separately. Guest parking is counted in the following activity.",
+        null,
+        "none",
+        "hotel-night",
+        false
+      ],
+      [
+        "",
+        "Overnight guest parking",
+        "premier-inn",
+        "Published on-site guest parking: €15 per day for the night of your stay. Confirm at check-in. If the fee is already included with your room cost, change this estimate to €0.",
+        15,
+        "none",
+        "hotel-parking",
+        false
+      ]
+    ],
+    [
+      [
+        "08:15",
+        "Breakfast at Premier Inn (optional)",
+        "premier-inn",
+        "Thyme restaurant offers unlimited breakfast. Third-party listings indicate €13.45–15 per person, 07:00–11:00 on weekends; allow €30 for two, confirm at check-in and set €0 if included. Alternatively Esquires Airside beside the hotel opens at 09:00 for a quick takeaway; or get pastries in Dublin near the gallery.",
+        30,
+        "none",
+        "hotel-breakfast",
+        true
+      ],
+      [
+        "09:10",
+        "Check out / pack the car",
+        "premier-inn",
+        "Check out before leaving for central Dublin. Keep valuables with you.",
+        0,
+        "none",
+        "checkout1",
+        false
+      ],
+      [
+        "09:20",
+        "Drive from Premier Inn to Jervis",
+        "park-dublin",
+        "Allow 40 minutes including traffic and finding parking. Mapped route: roughly 16 km / 20–25 minutes driving via Dublin Port Tunnel. €3 fuel estimate + €3.50 confirmed 2027 weekend toll. Select avoid tolls in navigation if you prefer the surface roads; allow extra time.",
+        6.5,
+        "drive",
+        "hotel-jervis-drive",
+        false
+      ],
+      [
+        "10:00",
+        "Park at Jervis Shopping Centre",
+        "park-dublin",
+        "Selected parking for the whole day: €15 published daily maximum, Sunday 09:30–20:00. Use the shopping centre's own car park at 125 Abbey Street Upper, not the similarly named APCOA listing. Check January tariff and signs.",
+        15,
+        "drive",
+        "park0",
+        false
+      ],
+      [
+        "10:29",
+        "National Gallery of Ireland",
+        "gallery",
+        "Arrive around 10:29. Stroll around Merrion Square or grab coffee until the gallery opens at 11:00; allow about 65 minutes inside. Free permanent collection; Sunday 11:00–17:30. About 19 minutes on foot from Jervis.",
+        0,
+        "walk",
+        "a0-1",
+        false
+      ],
+      [
+        "12:19",
+        "Forbidden Planet",
+        "forbidden",
+        "Free browsing; manga & comic purchases extra. About 15 min on foot. Sunday 11:00–18:00.",
+        0,
+        "walk",
+        "a0-2",
+        false
+      ],
+      [
+        "12:48",
+        "Sub-City Comics",
+        "subcity",
+        "Free browsing; purchases extra. About 8 min on foot from Forbidden Planet. Verify Sunday hours.",
+        0,
+        "walk",
+        "a0-4",
+        false
+      ],
+      [
+        "13:18",
+        "Lunch at Kimchi Hophouse",
+        "kimchi",
+        "Allow €35–45 for two. Sunday restaurant opens at noon, about 10 min on foot. Table not booked.",
+        40,
+        "walk",
+        "a0-5",
+        false
+      ],
+      [
+        "14:46",
+        "Collins Barracks",
+        "barracks",
+        "Free entry; Sunday 13:00–17:00. Confirm Soldiers & Chiefs access. About 28 min walk from lunch.",
+        0,
+        "walk",
+        "a0-6",
+        false
+      ],
+      [
+        "15:56",
+        "Walk back to Jervis",
+        "park-dublin",
+        "About 20 minutes on foot from Collins Barracks. Collect the car; parking already counted.",
+        0,
+        "walk",
+        "return0",
+        false
+      ],
+      [
+        "",
+        "Hobby Airsoft — only if time permits",
+        "hobby",
+        "Optional drive after collecting the car. Sunday closing is 17:00, so skip unless you can arrive comfortably before closing. Free browsing; purchases extra.",
+        0,
+        "drive",
+        "a0-7",
+        true
+      ],
+      [
+        "17:00",
+        "Drive to Clonmel",
+        "clonmel",
+        "Approximate fuel/toll allowance for the drive to Clonmel plus local driving; Saturday airport transfer counted separately. Plan on about 2–2.5 hours, plus any stops/traffic.",
+        27,
+        "drive",
+        "a0-8",
+        false
+      ]
+    ]
+  ],
+  "v7Hotel": [
+    "premier-inn",
+    "Premier Inn Dublin Airport",
+    "Travel",
+    "Airside Retail Park, Swords, Co. Dublin, K67 E4A6, Ireland",
+    53.44524,
+    -6.22586,
+    "Overnight hotel; published guest parking €15 per day. Thyme restaurant serves breakfast (estimate €13.45–15 per person, confirm your booking). Esquires Airside beside the hotel opens Sunday 09:00 for coffee or a quick takeaway.",
+    "https://www.premierinn.com/gb/en/hotels/republic-of-ireland/dublin/swords/dublin-airport.html",
+    null
   ]
 };

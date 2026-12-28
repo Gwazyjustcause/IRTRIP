@@ -2,7 +2,7 @@
 function guideDate(i){return fmtDate(state.days[i].date)}
 function tripForecast(){return plannedTotals(state.days.flatMap((d,i)=>d.activities.map(a=>({...a,optional:a.optional||!state.dayChoices[i]}))))}
 function guideTime(a,i){return a.time|| (i===0?'Evening':i===7?'Flight time':'Flexible')}
-function guideCost(a){if(a.cost===null)return 'Not priced';if(a.cost===0)return ['Shopping','Art & culture','History','Nature'].includes(getPlace(a.placeId)?.category)?'Free':'€0';return money(a.cost)}
+function guideCost(a){if(a.id==='hotel-night'&&a.cost===0)return 'Separate';if(a.cost===null)return 'Not priced';if(a.cost===0)return ['Shopping','Art & culture','History','Nature'].includes(getPlace(a.placeId)?.category)?'Free':'€0';return money(a.cost)}
 function primaryPreset(dayIndex){return GUIDE_PRESETS.find(p=>p.day===dayIndex)?.key}
 function guideActivity(a,i,j){
  const p=getPlace(a.placeId),acts=state.days[i].activities;
@@ -24,7 +24,7 @@ function guideDay(d,i){
 function renderTravelGuide(){
  const f=tripForecast(),budget=Object.values(state.budget).reduce((a,b)=>a+b,0),left=budget-f.base;
  return '<div class="guide-hero"><div class="guide-hero-content"><span class="guide-hero-kicker">23–30 January 2027 · 2 travellers</span><h1>Your Ireland<br>road trip.</h1><p>Dublin on Sunday, family time in Clonmel and flexible day trips through the south of Ireland.</p><div class="guide-hero-actions"><button class="guide-hero-cta" data-action="open-route" data-route="sun-walk">Open Sunday route ↗</button><button class="guide-hero-link" data-action="guide-jump" data-index="1">Go to Sunday’s itinerary ↓</button></div></div><div class="guide-hero-image"></div></div>'+
- '<div class="guide-summary"><div><small>Trip budget</small><strong>'+money(budget)+'</strong><span>Flights & rental excluded</span></div><div><small>Selected itinerary</small><strong>'+money(f.base)+'</strong><span>'+f.unknown+' unpriced item'+(f.unknown===1?'':'s')+' · accommodation pending</span></div><div><small>Remaining estimate</small><strong>'+money(left)+'</strong><span>Before unpriced items</span></div><div><small>All optional outings & extras</small><strong>'+money(f.optional)+'</strong><span>Choose your days below</span></div></div>'+
+ '<div class="guide-summary"><div><small>Trip budget</small><strong>'+money(budget)+'</strong><span>Flights, rental & hotel room excluded</span></div><div><small>Selected itinerary</small><strong>'+money(f.base)+'</strong><span>'+f.unknown+' unpriced item'+(f.unknown===1?'':'s')+' · hotel room excluded</span></div><div><small>Remaining estimate</small><strong>'+money(left)+'</strong><span>Before optional extras</span></div><div><small>All optional outings & extras</small><strong>'+money(f.optional)+'</strong><span>Choose your days below</span></div></div>'+
  '<nav class="guide-date-nav" aria-label="Jump to day">'+state.days.map((d,i)=>'<button data-action="guide-jump" data-index="'+i+'"><span>'+shortDay(d.date)+'</span><strong>'+dayNum(d.date)+'</strong><small>'+esc(d.location.split(' / ')[0])+'</small></button>').join('')+'</nav><div class="guide-section-title"><div><h2>Day by day</h2><p>All eight days, with walking routes and estimated costs for both of you.</p></div><button class="secondary" data-tab="budget">Budget tracker ↗</button></div><div class="guide-days">'+state.days.map(guideDay).join('')+'</div>';
 }
 function initGuidePreview(){

@@ -41,7 +41,7 @@ const GUIDE_PRESETS=[
     "day": 1,
     "title": "Premier Inn → Jervis car park",
     "mode": "drive",
-    "start": "09:20",
+    "start": "09:25",
     "stops": [
       [
         "premier-inn",
@@ -353,13 +353,13 @@ const GUIDE_DAY_INFO=[
     "label": "Arrival night",
     "duration": "Evening only",
     "route": "Dublin Airport → Premier Inn, Swords",
-    "tip": "Airport pickup time depends on your flight. Drive to Premier Inn Dublin Airport in Swords and budget €15 for overnight parking; room price still to be entered."
+    "tip": "Airport pickup time depends on your flight. Hotel room excluded from your budget. Try a legal council parking bay after 18:00 Saturday; hotel parking is a €15 backup."
   },
   {
     "label": "Dublin city day",
-    "duration": "08:15 breakfast · 10:00 city start",
-    "route": "Premier Inn → Jervis walking loop → Clonmel",
-    "tip": "Leave the hotel at 09:20; park once at Jervis and start exploring at 10:00. Enjoy Merrion Square before the gallery opens at 11:00; Collins Barracks opens at 13:00."
+    "duration": "09:00 Esquires breakfast · 10:00 city start",
+    "route": "Esquires / Premier Inn → Jervis walking loop → Clonmel",
+    "tip": "Breakfast at Esquires opens at 09:00; leave Airside by 09:25, park once at Jervis and start exploring at 10:00. Enjoy Merrion Square before the gallery opens at 11:00; Collins Barracks opens at 13:00."
   },
   {
     "label": "Historic town",
