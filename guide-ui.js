@@ -31,6 +31,36 @@ function guideActivity(a,i,j){
  (a.notes?'<p>'+esc(a.notes)+'</p>':'')+'<div class="guide-stop-links">'+(p?link(activityUrl(a,p,acts,j),travel&&a.id!=='park0'?travel+' directions ↗':'Location ↗')+link(p.url,p.id==='kimchi'?'Menu ↗':'Official info ↗'):'')+
  '<button class="guide-edit" data-action="edit-act" data-day="'+i+'" data-id="'+esc(a.id)+'" aria-label="Edit '+esc(a.title)+'">Edit</button></div></div></article>';
 }
+// Event ideas sit outside scheduled stops, route calculations and cost estimates.
+const JANUARY_EVENTS={
+ 1:[
+  ['Clew Bay Pipe Band','Temple Bar, Dublin, Ireland','11:30 or 13:30 · Free','TradFest street parade. Catch a few tunes at 13:30 after the comic shops if you can push lunch a little later.','https://tradfest.com/artist-lineup/clew-bay-band/'],
+  ['Turner’s watercolours','National Gallery of Ireland, Merrion Square West, Dublin, Ireland','11:00–17:30 · Free','Look for the Print Gallery during your visit. All 31 watercolours are on display for January, alongside etchings.','https://www.nationalgallery.ie/art-and-artists/exhibitions/upcoming-exhibitions/vaughan-bequest-turners-watercolours'],
+  ['Echoes – Stories of Rebellion, Songs of Freedom','Swords Castle, Swords, Ireland','17:00–18:00 · From €39.98 for two','Irish history, storytelling and music in a castle. This would mean going back to Swords and leaving for Clonmel later.','https://tradfest.com/artist-lineup/echoes-fingal/']
+ ],
+ 3:[
+  ['Julián – Cartoon Saloon','Butler Gallery, Evans’ Home, Kilkenny, Ireland','10:00–17:00 · Free','See how hand drawing shapes an animated film. Try this during your 14:00 art and design slot. Last admission at 16:30.','https://www.butlergallery.ie/whats-on/juli%C3%A1n-the-exhibition']
+ ],
+ 4:[
+  ['Eileen Mulrooney’s solo show','South Tipperary Arts Centre, 1 Nelson Street, Clonmel, Ireland','10:00–13:00 and 14:00–17:00 · Free','Local landscapes and portraits inspired by photographs. A short break in town if you feel like going out on your family day.','https://www.southtippartscentre.ie/events/eileen-mulrooney']
+ ],
+ 5:[
+  ['Sway & Cobh Rocks','Sirius Arts Centre, Cobh, Ireland','11:00–17:00 · Free','Two films exploring the local landscape and harbour. Try a quick visit after the Deck of Cards, before returning to the car.','https://www.siriusartscentre.ie/exhibitions/jennifer-lewandowska-sway-and-cobh-rocks'],
+  ['The Lee Sessions','Sin É, Coburg Street, Cork, Ireland','18:30 · Free','Traditional Irish music. Staying for this would mean a later drive home and possibly extra parking.','https://www.peoplesrepublicofcork.com/eventguide/the-lee-sessions-trad-trail-11227006'],
+  ['Stand-up comedy showcase','The Roundy, Castle Street, Cork, Ireland','20:30 · €20 for two','An evening of stand-up with established and new comedians. Allow for a late return and check the car park closing time.','https://www.peoplesrepublicofcork.com/eventguide/stand-up-comedy-club-thursday-showcase-11227909']
+ ],
+ 6:[
+  ['Crossed Wires Festival','Luca Records & Decks, Michael Street, Waterford, Ireland','20:00–22:30 · €23–27 for two','Americhord and Ikeaboy play live electronica and techno in a record shop. This adds a trip to Waterford before departure day.','https://crossedwires.ie/events/americhord-ikeaboy/']
+ ]
+};
+function dayEvents(i){
+ const shows=JANUARY_EVENTS[i];
+ if(!shows)return '';
+ return '<details class="day-events"><summary>What’s on · '+shows.length+(shows.length===1?' event':' events')+'</summary><p>Optional ideas outside your route and budget.</p>'+shows.map(([title,venue,time,description,url])=>
+  '<article><h4>'+esc(title)+'</h4><strong>'+esc(time)+'</strong><p>'+esc(venue.replace(/, Ireland$/,''))+'</p><p>'+esc(description)+'</p><div>'+link(url,'Event info ↗')+link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(venue),'Map ↗')+'</div></article>'
+ ).join('')+'</details>';
+}
+
 function guideDay(d,i){
  const info=GUIDE_DAY_INFO[i],photo=GUIDE_PHOTOS[i],out=plannedTotals(d.activities),optional=[3,5,6].includes(i),chosen=state.dayChoices[i],total=out.base+out.optional,routeKey=primaryPreset(i);
  const badges=optional?'<span class="guide-tag">'+(chosen?'Included in budget':'Optional outing')+'</span>':'<span class="guide-tag confirmed">'+([2,4].includes(i)?'Family day':'Main plan')+'</span>';
@@ -41,7 +71,7 @@ function guideDay(d,i){
  return '<section class="guide-day '+(mobileOpen?'mobile-open':'')+'" id="guide-day-'+i+'" aria-labelledby="guide-title-'+i+'">'+mobileSummary+'<div class="guide-day-details" id="guide-day-details-'+i+'"><div class="guide-day-head"><div class="guide-day-photo"><img loading="lazy" src="assets/'+esc(photo)+'.webp" alt="'+esc(d.location+' scenery')+'"></div><div class="guide-day-intro"><div class="guide-meta-line"><span>'+esc(guideDate(i))+'</span>'+badges+'</div><h2 id="guide-title-'+i+'">'+esc(d.title)+'</h2><p>'+esc(d.summary)+'</p><div class="guide-day-facts"><span>◷ '+esc(info.duration)+'</span><span>↗ '+esc(info.route)+'</span></div><div class="guide-day-actions">'+(routeKey?'<button class="primary guide-route-button" data-action="open-route" data-route="'+esc(routeKey)+'">Plan route on map ↗</button>':'')+(optional?'<button class="secondary" data-action="guide-include" data-index="'+i+'" aria-pressed="'+chosen+'">'+(chosen?'✓ Included — remove':'＋ Include outing')+'</button>':'')+'<button class="guide-edit" data-action="edit-day" data-day="'+i+'">Edit day</button></div></div><div class="guide-day-cost"><small>'+totalLabel+'</small><strong>'+money(out.base)+'</strong>'+(out.optional?'<span>+ '+money(out.optional)+' optional extras</span>':'')+(out.unknown?'<span>'+out.unknown+' price not set</span>':'')+(optional&&!chosen?'<span>'+money(total)+' with all extras</span>':'')+'</div></div><div class="guide-day-inner">'+
  '<div class="guide-day-sidebar">'+(i===1?'<div class="guide-preview-shell"><div id="sunday-preview" aria-label="Dublin walking route map"></div><div class="guide-preview-meta"><strong id="preview-route-summary">7.6 km walking loop</strong><small>Park at Jervis and return to it.</small><button class="secondary" data-action="open-route" data-route="sun-walk">Edit route & stops ↗</button><button class="secondary" data-action="open-route" data-route="sun-hotel">Hotel → Jervis driving map ↗</button></div></div>':'')+
  '<div class="guide-local-tip"><strong>'+esc(info.label)+'</strong><p>'+esc(info.tip)+'</p>'+(d.notes?'<details><summary>Planning notes</summary><p>'+esc(d.notes)+'</p></details>':'')+'</div></div>'+
- '<div class="guide-timeline"><div class="guide-timeline-title"><h3>Itinerary</h3><button class="guide-edit" data-action="add-act" data-day="'+i+'">＋ Add stop / activity</button></div>'+d.activities.map((a,j)=>guideActivity(a,i,j)).join('')+(d.activities.length?'':'<p class="empty">Keep this day free, or add an activity.</p>')+'</div></div></div></section>';
+ '<div class="guide-timeline">'+dayEvents(i)+'<div class="guide-timeline-title"><h3>Itinerary</h3><button class="guide-edit" data-action="add-act" data-day="'+i+'">＋ Add stop / activity</button></div>'+d.activities.map((a,j)=>guideActivity(a,i,j)).join('')+(d.activities.length?'':'<p class="empty">Keep this day free, or add an activity.</p>')+'</div></div></div></section>';
 }
 function renderTravelGuide(){
  const f=tripForecast(),budget=state.budgetTotal,left=budget-f.base,spentPct=budget>0?Math.max(0,Math.min(100,f.base/budget*100)):0;

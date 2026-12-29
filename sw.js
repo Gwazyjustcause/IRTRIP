@@ -1,5 +1,5 @@
-const CACHE='irtrip-2027-v17';
-const SHELL=['./','./index.html','./styles.css?v=17','./guide.css?v=17','./data.js?v=17','./guide-data.js?v=17','./guide-ui.js?v=17','./route.js?v=17','./app.js?v=17','./manifest.webmanifest','./assets/icon.png','./assets/coast.webp','./assets/dublin.webp','./assets/kilkenny.webp','./assets/clonmel.webp','./assets/waterford.webp','./assets/cobh.webp','./assets/mahon.webp','./assets/leaflet.js','./assets/leaflet.css','./assets/outline.js','./assets/dublin-map.js'];
+const CACHE='irtrip-2027-v18';
+const SHELL=['./','./index.html','./styles.css?v=18','./guide.css?v=18','./data.js?v=18','./guide-data.js?v=18','./guide-ui.js?v=18','./route.js?v=18','./app.js?v=18','./manifest.webmanifest','./assets/icon.png','./assets/coast.webp','./assets/dublin.webp','./assets/kilkenny.webp','./assets/clonmel.webp','./assets/waterford.webp','./assets/cobh.webp','./assets/mahon.webp','./assets/leaflet.js','./assets/leaflet.css','./assets/outline.js','./assets/dublin-map.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('irtrip-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method!=='GET'||url.origin!==self.location.origin)return;
